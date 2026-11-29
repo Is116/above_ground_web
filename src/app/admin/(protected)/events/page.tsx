@@ -46,6 +46,7 @@ const EMPTY_FORM = {
   slug: '',
   soundcloud: '',
   ticketUrl: '',
+  featured: false,
   slugEdited: false,
 };
 
@@ -109,6 +110,7 @@ export default function AdminEventsPage() {
       slug: event.slug ?? '',
       soundcloud: event.soundcloud ?? '',
       ticketUrl: event.ticketUrl ?? '',
+      featured: event.featured,
       slugEdited: !!event.slug,
     });
     setShowForm(true);
@@ -143,6 +145,7 @@ export default function AdminEventsPage() {
       slug: form.slug || null,
       soundcloud: form.soundcloud || null,
       ticketUrl: form.ticketUrl || null,
+      featured: form.featured,
     };
   }
 
@@ -308,6 +311,14 @@ export default function AdminEventsPage() {
               </div>
             </div>
 
+            {/* Featured */}
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: form.featured ? '#00ffcc' : 'rgba(255,255,255,0.5)', cursor: 'crosshair' }}>
+                <input type="checkbox" checked={form.featured} onChange={(e) => setField('featured', e.target.checked)} style={{ accentColor: '#00ffcc' }} />
+                Featured — show in home page &quot;What&apos;s the Word?&quot; carousel
+              </label>
+            </div>
+
             {/* Artists */}
             <div style={{ marginBottom: 16 }}>
               <label style={labelStyle}>Lineup (one artist per line — AG squad names link automatically)</label>
@@ -377,12 +388,13 @@ export default function AdminEventsPage() {
 
       {/* Event list table */}
       <div style={{ background: '#111', border: '1px solid rgba(255,255,255,0.06)' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '80px 110px 1fr 140px 160px 100px', padding: '12px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '80px 110px 1fr 140px 160px 70px 100px', padding: '12px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)' }}>
           <div>Host</div>
           <div>Date</div>
           <div>Title</div>
           <div>Venue</div>
           <div>Location</div>
+          <div>Featured</div>
           <div>Actions</div>
         </div>
 
@@ -395,7 +407,7 @@ export default function AdminEventsPage() {
         {events.map((event) => (
           <div
             key={event.id}
-            style={{ display: 'grid', gridTemplateColumns: '80px 110px 1fr 140px 160px 100px', padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: 11, color: 'rgba(255,255,255,0.75)', alignItems: 'center' }}
+            style={{ display: 'grid', gridTemplateColumns: '80px 110px 1fr 140px 160px 70px 100px', padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: 11, color: 'rgba(255,255,255,0.75)', alignItems: 'center' }}
           >
             <div>
               <span style={{ fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: event.type === 'ag' ? '#00ffcc' : '#ffe600', background: event.type === 'ag' ? 'rgba(0,255,204,0.08)' : 'rgba(255,230,0,0.08)', padding: '2px 6px' }}>
@@ -413,6 +425,9 @@ export default function AdminEventsPage() {
             </div>
             <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.45)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {event.city}
+            </div>
+            <div>
+              {event.featured && <span style={{ fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#00ffcc' }}>★</span>}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={() => handleEdit(event)} style={{ background: 'transparent', border: '1px solid rgba(0,255,204,0.3)', color: '#00ffcc', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>

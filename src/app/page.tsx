@@ -8,7 +8,16 @@ import Marquee from "@/components/Marquee";
 import SectionHeader from "@/components/SectionHeader";
 import MailingList from "@/components/MailingList";
 import Footer from "@/components/Footer";
-import type { Event, SquadMember } from "@/lib/db";
+import TwitchEmbed from "@/components/TwitchEmbed";
+import PlatformEmbed from "@/components/PlatformEmbed";
+import type { Event, SquadMember, TraxxxItem } from "@/lib/db";
+
+const SOUNDCLOUD_PLAYLIST = "https://soundcloud.com/abovegroundbos/sets/aboveground-live-sets";
+const YOUTUBE_PLAYLIST = "https://youtube.com/playlist?list=PLdoaz7SJKi08&si=yKYaHQyFjJiQSt3j";
+
+type FeaturedSlide =
+  | { kind: "event"; data: Event }
+  | { kind: "traxxx"; data: TraxxxItem };
 
 const ParticleField = dynamic(() => import("@/components/ParticleField"), { ssr: false });
 const DJScene      = dynamic(() => import("@/components/DJScene"),       { ssr: false });
@@ -23,28 +32,47 @@ const mono: React.CSSProperties = {
 
 export default function Home() {
   const [events, setEvents]               = useState<Event[]>([]);
+  const [traxxx, setTraxxx]               = useState<TraxxxItem[]>([]);
   const [squad,  setSquad]                = useState<SquadMember[]>([]);
   const [filter, setFilter]               = useState<"all" | "ag" | "community">("all");
   const [sliderIdx, setSliderIdx]         = useState(0);
   const [sliderVisible, setSliderVisible] = useState(true);
+  const [sliderPaused, setSliderPaused]   = useState(false);
   const [selectaIdx, setSelectaIdx]       = useState(0);
   const [selectaVis, setSelectaVis]       = useState(true);
-  const [listenTab, setListenTab]         = useState<"soundcloud" | "bandcamp" | "youtube">("soundcloud");
 
   useEffect(() => {
     fetch("/api/events").then(r => r.json()).then(setEvents);
     fetch("/api/squad").then(r => r.json()).then(setSquad);
+    fetch("/api/traxxx").then(r => r.json()).then(setTraxxx);
   }, []);
 
-  // Event slider auto-advance
+  const featuredSlides: FeaturedSlide[] = [
+    ...events.filter(e => e.featured).map(data => ({ kind: "event" as const, data })),
+    ...traxxx.filter(t => t.featured).map(data => ({ kind: "traxxx" as const, data })),
+  ];
+
+  function goToSlide(idx: number) {
+    setSliderVisible(false);
+    setTimeout(() => { setSliderIdx(idx); setSliderVisible(true); }, 300);
+  }
+
+  function handleManualNav(dir: -1 | 1) {
+    if (featuredSlides.length < 2) return;
+    goToSlide((sliderIdx + dir + featuredSlides.length) % featuredSlides.length);
+    setSliderPaused(true);
+    setTimeout(() => setSliderPaused(false), 6000);
+  }
+
+  // Featured slider auto-advance
   useEffect(() => {
-    if (events.length < 2) return;
+    if (featuredSlides.length < 2 || sliderPaused) return;
     const t = setInterval(() => {
       setSliderVisible(false);
-      setTimeout(() => { setSliderIdx(i => (i + 1) % events.length); setSliderVisible(true); }, 400);
+      setTimeout(() => { setSliderIdx(i => (i + 1) % featuredSlides.length); setSliderVisible(true); }, 400);
     }, 4000);
     return () => clearInterval(t);
-  }, [events.length]);
+  }, [featuredSlides.length, sliderPaused]);
 
   // Selectas carousel auto-advance
   useEffect(() => {
@@ -55,11 +83,6 @@ export default function Home() {
     }, 5000);
     return () => clearInterval(t);
   }, [squad.length]);
-
-  function goTo(idx: number) {
-    setSliderVisible(false);
-    setTimeout(() => { setSliderIdx(idx); setSliderVisible(true); }, 300);
-  }
 
   function goToSelecta(idx: number) {
     setSelectaVis(false);
@@ -84,45 +107,69 @@ export default function Home() {
             What&apos;s the Word?
           </p>
 
-          {events.length === 0 ? (
+          {featuredSlides.length === 0 ? (
             <div style={{ height: 160 }} />
           ) : (() => {
-            const ev = events[sliderIdx];
+            const slide = featuredSlides[sliderIdx] ?? featuredSlides[0];
+            const badge = slide.kind === "event"
+              ? (slide.data.type === "ag" ? "↑ AG Event" : "■ Community")
+              : `♫ ${slide.data.type}`;
+            const badgeColor = slide.kind === "event" && slide.data.type !== "ag" ? "var(--accent-yellow)" : "var(--accent-cyan)";
+            const badgeBg = slide.kind === "event" && slide.data.type !== "ag" ? "rgba(255,230,0,0.08)" : "rgba(0,255,204,0.1)";
+            const badgeBorder = slide.kind === "event" && slide.data.type !== "ag" ? "rgba(255,230,0,0.25)" : "rgba(0,255,204,0.3)";
+            const heading = slide.kind === "event" ? `${slide.data.month} ${slide.data.day}` : slide.data.title;
+            const title = slide.kind === "event" ? slide.data.title : null;
+            const sub = slide.kind === "event" ? `${slide.data.venue} · ${slide.data.city}` : slide.data.platform;
+
             return (
               <div style={{ transition: "opacity 0.4s ease", opacity: sliderVisible ? 1 : 0 }}>
                 <div style={{ marginBottom: 16 }}>
-                  <span style={{
-                    ...mono,
-                    padding: "4px 12px",
-                    background: ev.type === "ag" ? "rgba(0,255,204,0.1)" : "rgba(255,230,0,0.08)",
-                    color:      ev.type === "ag" ? "var(--accent-cyan)"  : "var(--accent-yellow)",
-                    border:    `1px solid ${ev.type === "ag" ? "rgba(0,255,204,0.3)" : "rgba(255,230,0,0.25)"}`,
-                  }}>
-                    {ev.type === "ag" ? "↑ AG Event" : "■ Community"}
+                  <span style={{ ...mono, padding: "4px 12px", background: badgeBg, color: badgeColor, border: `1px solid ${badgeBorder}`, textTransform: "capitalize" }}>
+                    {badge}
                   </span>
                 </div>
-                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(64px, 14vw, 110px)", letterSpacing: "0.04em", lineHeight: 1, marginBottom: 12 }}>
-                  {ev.month} {ev.day}
+                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: title ? "clamp(64px, 14vw, 110px)" : "clamp(32px, 6vw, 52px)", letterSpacing: "0.04em", lineHeight: 1, marginBottom: 12 }}>
+                  {heading}
                 </div>
-                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(18px, 4vw, 28px)", letterSpacing: "0.08em", color: "rgba(255,255,255,0.9)", marginBottom: 10 }}>
-                  {ev.title}
-                </div>
-                <div style={{ ...mono, color: "var(--gray)", marginBottom: 32 }}>
-                  {ev.venue} · {ev.city}
+                {title && (
+                  <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(18px, 4vw, 28px)", letterSpacing: "0.08em", color: "rgba(255,255,255,0.9)", marginBottom: 10 }}>
+                    {title}
+                  </div>
+                )}
+                <div style={{ ...mono, color: "var(--gray)", marginBottom: 32, textTransform: "capitalize" }}>
+                  {sub}
                 </div>
               </div>
             );
           })()}
 
-          {events.length > 1 && (
-            <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 28 }}>
-              {events.map((_, i) => (
-                <button key={i} onClick={() => goTo(i)} style={{
-                  width: i === sliderIdx ? 20 : 6, height: 6, borderRadius: 3, border: "none",
-                  background: i === sliderIdx ? "var(--accent-cyan)" : "rgba(255,255,255,0.2)",
-                  cursor: "crosshair", padding: 0, transition: "all 0.3s ease",
-                }} />
-              ))}
+          {featuredSlides.length > 1 && (
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, marginBottom: 28 }}>
+              <button
+                onClick={() => handleManualNav(-1)}
+                aria-label="Previous featured item"
+                style={{ fontSize: 20, color: "rgba(255,255,255,0.4)", background: "none", border: "none", cursor: "crosshair", padding: 0 }}
+                onMouseEnter={e => (e.currentTarget.style.color = "#fff")}
+                onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.4)")}
+              >‹</button>
+
+              <div style={{ display: "flex", gap: 8 }}>
+                {featuredSlides.map((_, i) => (
+                  <button key={i} onClick={() => { goToSlide(i); setSliderPaused(true); setTimeout(() => setSliderPaused(false), 6000); }} style={{
+                    width: i === sliderIdx ? 20 : 6, height: 6, borderRadius: 3, border: "none",
+                    background: i === sliderIdx ? "var(--accent-cyan)" : "rgba(255,255,255,0.2)",
+                    cursor: "crosshair", padding: 0, transition: "all 0.3s ease",
+                  }} />
+                ))}
+              </div>
+
+              <button
+                onClick={() => handleManualNav(1)}
+                aria-label="Next featured item"
+                style={{ fontSize: 20, color: "rgba(255,255,255,0.4)", background: "none", border: "none", cursor: "crosshair", padding: 0 }}
+                onMouseEnter={e => (e.currentTarget.style.color = "#fff")}
+                onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.4)")}
+              >›</button>
             </div>
           )}
 
@@ -142,20 +189,21 @@ export default function Home() {
       </section>
 
       {/* ── LIVE AND DIRECT / WATCH ── */}
-      <section id="watch" style={{ position: "relative", zIndex: 10, background: "var(--mid-gray)", borderTop: "1px solid rgba(255,255,255,0.06)", overflow: "hidden" }}>
+      <section id="live" style={{ position: "relative", zIndex: 10, background: "var(--mid-gray)", borderTop: "1px solid rgba(255,255,255,0.06)", overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0, zIndex: 0, display: "none", justifyContent: "center", alignItems: "center" }} className="mobile-arrow-bg">
           <div style={{ height: "280px", width: "280px", opacity: 0.2 }}><AGSymbol /></div>
         </div>
         <div className="twitch-bar" style={{ display: "flex", alignItems: "center", gap: 40, position: "relative", zIndex: 1 }}>
           <div className="twitch-side-label">Live / Watch</div>
-          <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 24px", textAlign: "center" }}>
-            <div>
-              <div className="pulse-dot" style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "var(--accent-magenta)", marginBottom: 20 }} />
-              <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(22px, 5vw, 32px)", letterSpacing: "0.08em", marginBottom: 10 }}>
+          <div style={{ flex: 1, padding: "40px 24px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, justifyContent: "center" }}>
+              <div className="pulse-dot" style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--accent-magenta)" }} />
+              <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(22px, 5vw, 32px)", letterSpacing: "0.08em" }}>
                 Live and Direct
               </h3>
-              <p style={{ ...mono, color: "var(--gray)", marginBottom: 6 }}>Coming soon...calling all freqs 😉</p>
-              <p style={{ ...mono, color: "rgba(255,255,255,0.18)", marginTop: 16 }}>Stream embed drops here</p>
+            </div>
+            <div style={{ maxWidth: 720, margin: "0 auto" }}>
+              <TwitchEmbed />
             </div>
           </div>
           <div style={{ width: "280px", height: "280px", flexShrink: 0, overflow: "hidden" }} className="desktop-arrow">
@@ -209,7 +257,7 @@ export default function Home() {
               >‹</button>
 
               <Link
-                href={`/squad/${curSelecta.slug}`}
+                href={`/members/${curSelecta.slug}`}
                 style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 18, padding: "44px 32px", background: "var(--dark-gray)", textDecoration: "none", color: "inherit", transition: "opacity 0.4s ease", opacity: selectaVis ? 1 : 0 }}
               >
                 <div style={{
@@ -257,36 +305,39 @@ export default function Home() {
         )}
 
         <div style={{ marginTop: 28, textAlign: "right" }}>
-          <Link href="/squad" style={{ ...mono, color: "var(--accent-cyan)", textDecoration: "none" }}>
+          <Link href="/about#squad" style={{ ...mono, color: "var(--accent-cyan)", textDecoration: "none" }}>
             Full Squad Pages →
           </Link>
         </div>
       </section>
 
-      {/* ── LISTEN / TRAXX ── */}
+      {/* ── LISTEN / TRAXXX ── */}
       <section id="traxxx" className="section-pad" style={{ background: "var(--black)", borderTop: "1px solid rgba(255,255,255,0.06)", position: "relative", zIndex: 10 }}>
-        <SectionHeader num="03" title="Traxx" sub="Listen" />
+        <SectionHeader num="03" title="Traxxx" sub="Listen" />
 
-        {/* Platform tab selector */}
-        <div style={{ display: "flex", borderBottom: "1px solid rgba(255,255,255,0.08)", marginBottom: 0 }}>
-          {(["soundcloud", "bandcamp", "youtube"] as const).map(tab => (
-            <button key={tab} onClick={() => setListenTab(tab)} style={{
-              ...mono, padding: "10px 22px", border: "none",
-              borderBottom: listenTab === tab ? "2px solid var(--accent-cyan)" : "2px solid transparent",
-              background: "none",
-              color: listenTab === tab ? "var(--accent-cyan)" : "var(--gray)",
-              cursor: "crosshair", transition: "all 0.2s", marginBottom: "-1px",
-            }}>
-              {tab === "soundcloud" ? "☁ Soundcloud" : tab === "bandcamp" ? "◈ Bandcamp" : "▷ YouTube"}
-            </button>
-          ))}
+        <div className="grid-3col">
+          <div>
+            <p style={{ ...mono, color: "var(--accent-cyan)", marginBottom: 12 }}>☁ Soundcloud</p>
+            <PlatformEmbed platform="soundcloud" sourceInput={SOUNDCLOUD_PLAYLIST} />
+          </div>
+          <div>
+            <p style={{ ...mono, color: "var(--accent-cyan)", marginBottom: 12 }}>▷ YouTube</p>
+            <PlatformEmbed platform="youtube" sourceInput={YOUTUBE_PLAYLIST} />
+          </div>
+          <div>
+            <p style={{ ...mono, color: "var(--accent-cyan)", marginBottom: 12 }}>◈ Bandcamp</p>
+            <div style={{ background: "var(--mid-gray)", border: "1px solid rgba(255,255,255,0.08)", padding: "28px 20px", height: 166, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10 }}>
+              <span style={{ fontSize: 28, filter: "grayscale(1)" }}>◈</span>
+              <span style={{ ...mono, color: "var(--gray)" }}>Link Coming Soon</span>
+            </div>
+          </div>
         </div>
 
-        <EmbedZone
-          icon={listenTab === "soundcloud" ? "☁" : listenTab === "bandcamp" ? "◈" : "▷"}
-          label={listenTab === "soundcloud" ? "Soundcloud" : listenTab === "bandcamp" ? "Bandcamp" : "YouTube"}
-          sub={`Link your ${listenTab === "soundcloud" ? "SoundCloud" : listenTab === "bandcamp" ? "Bandcamp" : "YouTube"} playlist`}
-        />
+        <div style={{ marginTop: 28, textAlign: "right" }}>
+          <Link href="/traxxx" style={{ ...mono, color: "var(--accent-cyan)", textDecoration: "none" }}>
+            View All Traxxx →
+          </Link>
+        </div>
       </section>
 
       {/* ── SHOP / WE'VE GOT WHAT YOU NEED ── */}
@@ -359,14 +410,4 @@ function EventCard({ ev }: { ev: Event }) {
   return ev.slug
     ? <Link href={`/events/${ev.slug}`} style={{ textDecoration: "none", color: "inherit", display: "block" }}>{inner}</Link>
     : <>{inner}</>;
-}
-
-function EmbedZone({ icon, label, sub }: { icon: string; label: string; sub: string }) {
-  return (
-    <div style={{ background: "var(--mid-gray)", padding: "52px 32px", textAlign: "center", minHeight: 200, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ fontSize: 44, marginBottom: 14, filter: "grayscale(1)" }}>{icon}</div>
-      <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, letterSpacing: "0.1em", marginBottom: 8 }}>{label}</h3>
-      <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--gray)", letterSpacing: "0.12em", textTransform: "uppercase" }}>{sub}</p>
-    </div>
-  );
 }

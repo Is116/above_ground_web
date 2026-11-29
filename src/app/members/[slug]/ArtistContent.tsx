@@ -97,7 +97,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
           flexWrap: "wrap",
           gap: 12,
         }}>
-          <Link href="/squad" style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--gray)", letterSpacing: "0.2em", textTransform: "uppercase", textDecoration: "none" }}>
+          <Link href="/about#squad" style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--gray)", letterSpacing: "0.2em", textTransform: "uppercase", textDecoration: "none" }}>
             ← Squad
           </Link>
           <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "rgba(255,255,255,0.2)", letterSpacing: "0.2em", textTransform: "uppercase" }}>

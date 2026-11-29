@@ -31,6 +31,7 @@ export type Event = {
   slug: string | null
   soundcloud: string | null
   ticketUrl: string | null
+  featured: boolean
 }
 
 export type SquadMember = {
@@ -60,10 +61,29 @@ export type ShopItem = {
 export type MarqueeItem = {
   id: number
   text: string
+  position: number
+}
+
+export type TraxxxItem = {
+  id: number
+  title: string
+  type: string
+  date: string
+  coverImage: string | null
+  description: string | null
+  slug: string | null
+  platform: string
+  sourceInput: string
+  featured: boolean
+  position: number
 }
 
 export function getEvents(): Promise<Event[]> {
   return prisma.event.findMany({ orderBy: [{ year: 'asc' }, { month: 'asc' }, { day: 'asc' }] })
+}
+
+export function getFeaturedEvents(): Promise<Event[]> {
+  return prisma.event.findMany({ where: { featured: true }, orderBy: [{ year: 'asc' }, { month: 'asc' }, { day: 'asc' }] })
 }
 
 export function getEventBySlug(slug: string): Promise<Event | null> {
@@ -100,7 +120,15 @@ export function getShopItems(): Promise<ShopItem[]> {
 }
 
 export function getMarqueeItems(): Promise<MarqueeItem[]> {
-  return prisma.marqueeItem.findMany({ orderBy: { id: 'asc' } })
+  return prisma.marqueeItem.findMany({ orderBy: { position: 'asc' } })
+}
+
+export function getTraxxxItems(): Promise<TraxxxItem[]> {
+  return prisma.traxxxItem.findMany({ orderBy: { position: 'asc' } })
+}
+
+export function getFeaturedTraxxxItems(): Promise<TraxxxItem[]> {
+  return prisma.traxxxItem.findMany({ where: { featured: true }, orderBy: { position: 'asc' } })
 }
 
 export function createEvent(data: Omit<Event, 'id'>): Promise<Event> {
@@ -139,8 +167,9 @@ export function deleteShopItem(id: number): Promise<ShopItem> {
   return prisma.shopItem.delete({ where: { id } })
 }
 
-export function createMarqueeItem(text: string): Promise<MarqueeItem> {
-  return prisma.marqueeItem.create({ data: { text } })
+export async function createMarqueeItem(text: string): Promise<MarqueeItem> {
+  const count = await prisma.marqueeItem.count()
+  return prisma.marqueeItem.create({ data: { text, position: count } })
 }
 
 export function updateMarqueeItem(id: number, text: string): Promise<MarqueeItem> {
@@ -149,4 +178,23 @@ export function updateMarqueeItem(id: number, text: string): Promise<MarqueeItem
 
 export function deleteMarqueeItem(id: number): Promise<MarqueeItem> {
   return prisma.marqueeItem.delete({ where: { id } })
+}
+
+export async function reorderMarqueeItems(orderedIds: number[]): Promise<void> {
+  await prisma.$transaction(
+    orderedIds.map((id, position) => prisma.marqueeItem.update({ where: { id }, data: { position } }))
+  )
+}
+
+export async function createTraxxxItem(data: Omit<TraxxxItem, 'id' | 'position'>): Promise<TraxxxItem> {
+  const count = await prisma.traxxxItem.count()
+  return prisma.traxxxItem.create({ data: { ...data, position: count } })
+}
+
+export function updateTraxxxItem(id: number, data: Omit<TraxxxItem, 'id' | 'position'>): Promise<TraxxxItem> {
+  return prisma.traxxxItem.update({ where: { id }, data })
+}
+
+export function deleteTraxxxItem(id: number): Promise<TraxxxItem> {
+  return prisma.traxxxItem.delete({ where: { id } })
 }

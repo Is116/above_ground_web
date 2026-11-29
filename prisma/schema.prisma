@@ -23,6 +23,7 @@ model Event {
   slug       String?
   soundcloud String?
   ticketUrl  String?  @map("ticket_url")
+  featured   Boolean  @default(false)
 
   @@map("events")
 }
@@ -56,8 +57,25 @@ model ShopItem {
 }
 
 model MarqueeItem {
-  id   Int    @id @default(autoincrement())
-  text String
+  id       Int    @id @default(autoincrement())
+  text     String
+  position Int    @default(0)
 
   @@map("marquee_items")
+}
+
+model TraxxxItem {
+  id          Int      @id @default(autoincrement())
+  title       String
+  type        String
+  date        String
+  coverImage  String?  @map("cover_image")
+  description String?
+  slug        String?
+  platform    String
+  sourceInput String   @map("source_input")
+  featured    Boolean  @default(false)
+  position    Int      @default(0)
+
+  @@map("traxxx_items")
 }

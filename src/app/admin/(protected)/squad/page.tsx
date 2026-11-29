@@ -369,7 +369,7 @@ export default function AdminSquadPage() {
             {/* Traxx */}
             <div style={{ marginBottom: 28 }}>
               <div style={sectionHeadStyle}>
-                <span>Traxx</span>
+                <span>Traxxx</span>
                 <span style={{ color: 'rgba(255,255,255,0.2)' }}>— max 10, use arrows to reorder</span>
                 <span style={{ color: form.traxx.length >= 10 ? '#ff4444' : 'rgba(255,255,255,0.2)' }}>{form.traxx.length}/10</span>
               </div>

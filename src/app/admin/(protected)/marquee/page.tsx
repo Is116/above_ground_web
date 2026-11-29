@@ -23,12 +23,23 @@ const labelStyle: React.CSSProperties = {
   marginBottom: 6,
 };
 
+const smallBtnStyle: React.CSSProperties = {
+  background: 'transparent',
+  border: '1px solid rgba(255,255,255,0.15)',
+  color: 'rgba(255,255,255,0.5)',
+  padding: '3px 8px',
+  fontFamily: "'Space Mono', monospace",
+  fontSize: 9,
+  cursor: 'crosshair',
+};
+
 export default function AdminMarqueePage() {
   const [items, setItems] = useState<MarqueeItem[]>([]);
   const [newText, setNewText] = useState('');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editText, setEditText] = useState('');
   const [saving, setSaving] = useState(false);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
 
   const fetchItems = useCallback(async () => {
     const res = await fetch('/api/marquee');
@@ -36,6 +47,32 @@ export default function AdminMarqueePage() {
   }, []);
 
   useEffect(() => { fetchItems(); }, [fetchItems]);
+
+  async function persistOrder(ordered: MarqueeItem[]) {
+    setItems(ordered);
+    await fetch('/api/admin/marquee/reorder', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderedIds: ordered.map((i) => i.id) }),
+    });
+  }
+
+  function moveItem(idx: number, dir: -1 | 1) {
+    const j = idx + dir;
+    if (j < 0 || j >= items.length) return;
+    const next = [...items];
+    [next[idx], next[j]] = [next[j], next[idx]];
+    persistOrder(next);
+  }
+
+  function handleDrop(idx: number) {
+    if (dragIdx === null || dragIdx === idx) { setDragIdx(null); return; }
+    const next = [...items];
+    const [moved] = next.splice(dragIdx, 1);
+    next.splice(idx, 0, moved);
+    setDragIdx(null);
+    persistOrder(next);
+  }
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
@@ -79,10 +116,10 @@ export default function AdminMarqueePage() {
     <div>
       <div style={{ marginBottom: 32 }}>
         <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
-          MARQUEE STRIPE
+          HOME PAGE TICKER
         </h1>
         <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
-          {items.length} items · scrolls left to right across the top
+          {items.length} items · scrolls left to right across the top · drag rows or use the arrows to reorder
         </p>
       </div>
 
@@ -129,7 +166,7 @@ export default function AdminMarqueePage() {
       <div style={{ background: '#111', border: '1px solid rgba(255,255,255,0.06)' }}>
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '40px 1fr 120px',
+          gridTemplateColumns: '24px 40px 1fr 70px 120px',
           padding: '12px 20px',
           borderBottom: '1px solid rgba(255,255,255,0.08)',
           fontSize: 9,
@@ -137,8 +174,10 @@ export default function AdminMarqueePage() {
           textTransform: 'uppercase',
           color: 'rgba(255,255,255,0.35)',
         }}>
+          <div />
           <div>#</div>
           <div>Text</div>
+          <div>Order</div>
           <div>Actions</div>
         </div>
 
@@ -151,14 +190,22 @@ export default function AdminMarqueePage() {
         {items.map((item, idx) => (
           <div
             key={item.id}
+            draggable
+            onDragStart={() => setDragIdx(idx)}
+            onDragOver={e => e.preventDefault()}
+            onDrop={() => handleDrop(idx)}
             style={{
               display: 'grid',
-              gridTemplateColumns: '40px 1fr 120px',
+              gridTemplateColumns: '24px 40px 1fr 70px 120px',
               padding: '14px 20px',
               borderBottom: '1px solid rgba(255,255,255,0.06)',
               alignItems: 'center',
+              opacity: dragIdx === idx ? 0.4 : 1,
+              cursor: 'grab',
             }}
           >
+            <div style={{ color: 'rgba(255,255,255,0.25)', fontSize: 14 }} title="Drag to reorder">⠿</div>
+
             <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)', fontFamily: "'Space Mono', monospace" }}>
               {idx + 1}
             </div>
@@ -209,6 +256,19 @@ export default function AdminMarqueePage() {
                   <span style={{ color: 'rgba(0,255,204,0.3)', margin: '0 10px' }}>✦</span>
                 </span>
               )}
+            </div>
+
+            <div style={{ display: 'flex', gap: 4 }}>
+              <button
+                onClick={() => moveItem(idx, -1)}
+                disabled={idx === 0}
+                style={{ ...smallBtnStyle, opacity: idx === 0 ? 0.3 : 1 }}
+              >↑</button>
+              <button
+                onClick={() => moveItem(idx, 1)}
+                disabled={idx === items.length - 1}
+                style={{ ...smallBtnStyle, opacity: idx === items.length - 1 ? 0.3 : 1 }}
+              >↓</button>
             </div>
 
             <div style={{ display: 'flex', gap: 8 }}>

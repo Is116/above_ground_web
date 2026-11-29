@@ -31,7 +31,7 @@ async function computeToken(): Promise<string | null> {
     .join('');
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const publicPaths = ['/admin/login', '/api/admin/login', '/api/admin/logout'];

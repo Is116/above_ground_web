@@ -5,11 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 
 const links = [
-  { label: "Squad",  href: "/squad"  },
-  { label: "Events", href: "/events" },
-  { label: "Traxx",  href: "/traxxx" },
-  { label: "Watch",  href: "/watch"  },
-  { label: "Shop",   href: "/shop"   },
+  { label: "About",   href: "/about"       },
+  { label: "Squad",   href: "/about#squad" },
+  { label: "Events",  href: "/events"      },
+  { label: "Traxxx",  href: "/traxxx"      },
+  { label: "Radio",   href: "/radio"       },
+  { label: "Shop",    href: "/shop"        },
+  { label: "Contact", href: "/contact"     },
 ];
 
 export default function Nav() {

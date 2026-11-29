@@ -106,7 +106,7 @@ export default function GallerySlideshow({ items, title, venue, city, artists, s
                 slug ? (
                   <a
                     key={name}
-                    href={`/squad/${slug}`}
+                    href={`/members/${slug}`}
                     style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#00ffcc', textDecoration: 'none' }}
                   >
                     {name} ↗

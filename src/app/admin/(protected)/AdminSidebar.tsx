@@ -7,8 +7,9 @@ const NAV_LINKS = [
   { href: '/admin', label: 'Dashboard' },
   { href: '/admin/events', label: 'Events' },
   { href: '/admin/squad', label: 'Squad' },
+  { href: '/admin/traxxx', label: 'Traxxx' },
   { href: '/admin/shop', label: 'Shop' },
-  { href: '/admin/marquee', label: 'Marquee' },
+  { href: '/admin/marquee', label: 'Home Page Ticker' },
 ];
 
 export default function AdminSidebar() {

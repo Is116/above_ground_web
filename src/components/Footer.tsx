@@ -8,7 +8,6 @@ const socials = [
   { label: "Soundcloud", href: "#" },
   { label: "Bandcamp",   href: "#" },
   { label: "Twitch",     href: "#" },
-  { label: "Contact",    href: "mailto:info@aboveground.club" },
 ];
 
 export default function Footer() {
