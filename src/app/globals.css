@@ -303,7 +303,8 @@ a, button { cursor: crosshair; }
   .evs-next-wrap { position: static; padding-right: 0; }
   .evs-hint    { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; }
   .evs-stage   { padding: 28px 0 40px; }
-  .evs-body    { grid-template-columns: auto minmax(0, 150px); gap: 16px; }
+  .evs-body    { grid-template-columns: auto 1fr; gap: 16px; }
+  .evs-date    { padding: 8px 10px; min-width: 0; }
   .evs-info    { grid-column: 1 / -1; }
 }
 
