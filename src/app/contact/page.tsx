@@ -7,8 +7,8 @@ import SectionHeader from "@/components/SectionHeader";
 const CONTACT_LINKS = [
   { label: "Booking / General", href: "mailto:info@aboveground.club", value: "info@aboveground.club" },
   { label: "Instagram", href: "#", value: "@aboveground" },
-  { label: "Soundcloud", href: "#", value: "abovegroundbos" },
-  { label: "Twitch", href: "#", value: "abovegroundbos" },
+  { label: "Soundcloud", href: "https://soundcloud.com/abovegroundbos", value: "abovegroundbos" },
+  { label: "Twitch", href: "https://twitch.tv/abovegroundbos", value: "abovegroundbos" },
 ];
 
 export default function ContactPage() {

@@ -5,9 +5,9 @@ import Link from "next/link";
 
 const socials = [
   { label: "Instagram", href: "#" },
-  { label: "Soundcloud", href: "#" },
+  { label: "Soundcloud", href: "https://soundcloud.com/abovegroundbos" },
   { label: "Bandcamp",   href: "#" },
-  { label: "Twitch",     href: "#" },
+  { label: "Twitch",     href: "https://twitch.tv/abovegroundbos" },
 ];
 
 export default function Footer() {
