@@ -321,9 +321,10 @@ a, button { cursor: crosshair; }
 .evs-hint b   { color: var(--accent-magenta); font-weight: 700; }
 .evs-slide    { display: flex; flex-direction: column; gap: 18px; }
 .evs-label    { font-family: var(--font-bebas), sans-serif; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.08em; line-height: 1; }
-.evs-body     { display: grid; grid-template-columns: auto 160px 1fr; gap: 24px; align-items: start; }
+.evs-body     { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: start; }
+.evs-visual   { display: flex; align-items: flex-start; gap: 24px; }
 .evs-date     { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 12px; border: 1px solid rgba(255,255,255,0.15); min-width: 76px; }
-.evs-poster-col { display: flex; flex-direction: column; gap: 12px; align-items: stretch; text-align: center; }
+.evs-poster-col { display: flex; flex-direction: column; gap: 12px; align-items: stretch; text-align: center; width: 160px; }
 .evs-poster   { position: relative; aspect-ratio: 4 / 5; background: #0a0a0a; overflow: hidden; }
 .evs-info     { display: flex; flex-direction: column; gap: 12px; max-width: 520px; min-width: 0; overflow-wrap: anywhere; }
 .evs-btn {
@@ -345,9 +346,18 @@ a, button { cursor: crosshair; }
   .evs-next-wrap { position: static; padding-right: 0; }
   .evs-hint    { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; }
   .evs-stage   { padding: 28px 0 40px; }
-  .evs-body    { grid-template-columns: auto 1fr; gap: 16px; }
-  .evs-date    { padding: 8px 10px; min-width: 0; }
-  .evs-info    { grid-column: 1 / -1; }
+  .evs-label   { text-align: center; }
+  /* Stacking date beside a full-height poster made the card too tall. Overlay the
+     date badge on the poster's corner instead, so the visual block is one image-height tall. */
+  .evs-body    { grid-template-columns: 1fr; gap: 14px; justify-items: center; }
+  .evs-visual  { position: relative; display: block; width: 100%; max-width: 200px; }
+  .evs-date    {
+    position: absolute; top: 8px; left: 8px; z-index: 2;
+    padding: 6px 10px; min-width: 0;
+    background: rgba(0,0,0,0.72); backdrop-filter: blur(4px);
+  }
+  .evs-poster-col { width: 100%; }
+  .evs-info    { width: 100%; align-items: center; text-align: center; max-width: none; }
 }
 
 /* ─── Admin shell ─── */

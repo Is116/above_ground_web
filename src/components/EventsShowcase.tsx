@@ -105,23 +105,27 @@ function EventSlide({ ev, past }: { ev: Event; past: boolean }) {
         {past ? "Run It Back:" : "Pull Up:"}
       </p>
       <div className="evs-body">
-        <div className="evs-date" aria-label={d.toDateString()}>
-          <span style={{ ...mono, fontSize: 11, color: "var(--gray)" }}>{dateLines[0]}</span>
-          <span style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(20px, 5vw, 28px)", letterSpacing: "0.08em", lineHeight: 1 }}>{dateLines[1]}</span>
-          <span style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(38px, 11vw, 56px)", lineHeight: 0.9, color: past ? "var(--white)" : "var(--accent-cyan)" }}>{dateLines[2]}</span>
-        </div>
-        <div className="evs-poster-col">
-          <div className="evs-poster">
-            <Image
-              src={poster ?? "/logos/logo-nobg.png"}
-              alt=""
-              fill
-              sizes="160px"
-              unoptimized={!canOptimize(poster ?? "/logos/logo-nobg.png")}
-              style={{ objectFit: poster ? "cover" : "contain", padding: poster ? 0 : 16 }}
-            />
+        {/* evs-date + evs-poster-col sit side by side on desktop; on mobile the date
+            badge overlays the poster's corner instead of taking its own row. */}
+        <div className="evs-visual">
+          <div className="evs-date" aria-label={d.toDateString()}>
+            <span style={{ ...mono, fontSize: 11, color: "var(--gray)" }}>{dateLines[0]}</span>
+            <span style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(20px, 5vw, 28px)", letterSpacing: "0.08em", lineHeight: 1 }}>{dateLines[1]}</span>
+            <span style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(38px, 11vw, 56px)", lineHeight: 0.9, color: past ? "var(--white)" : "var(--accent-cyan)" }}>{dateLines[2]}</span>
           </div>
-          {action}
+          <div className="evs-poster-col">
+            <div className="evs-poster">
+              <Image
+                src={poster ?? "/logos/logo-nobg.png"}
+                alt=""
+                fill
+                sizes="160px"
+                unoptimized={!canOptimize(poster ?? "/logos/logo-nobg.png")}
+                style={{ objectFit: poster ? "cover" : "contain", padding: poster ? 0 : 16 }}
+              />
+            </div>
+            {action}
+          </div>
         </div>
         <div className="evs-info">
           {ev.slug ? <Link href={`/events/${ev.slug}`} style={{ textDecoration: "none" }}>{title}</Link> : title}
