@@ -24,6 +24,7 @@ model Event {
   soundcloud String?
   ticketUrl  String?  @map("ticket_url")
   featured   Boolean  @default(false)
+  featuredPosition Int? @map("featured_position")
 
   @@map("events")
 }
@@ -50,8 +51,9 @@ model SquadMember {
 model ShopItem {
   id    Int    @id @default(autoincrement())
   icon  String
-  label String
-  price String
+  label    String
+  price    String
+  position Int    @default(0)
 
   @@map("shop_items")
 }
@@ -76,6 +78,7 @@ model TraxxxItem {
   sourceInput String   @map("source_input")
   featured    Boolean  @default(false)
   position    Int      @default(0)
+  featuredPosition Int? @map("featured_position")
 
   @@map("traxxx_items")
 }

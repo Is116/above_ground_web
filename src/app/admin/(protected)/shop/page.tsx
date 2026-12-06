@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { ShopItem } from '@/lib/db';
+import AdminSearch, { matchesSearch } from '../AdminSearch';
 
 const EMPTY_FORM = {
   icon: '',
@@ -20,6 +21,18 @@ const inputStyle: React.CSSProperties = {
   outline: 'none',
 };
 
+const smallBtnStyle: React.CSSProperties = {
+  background: 'transparent',
+  border: '1px solid rgba(255,255,255,0.15)',
+  color: 'rgba(255,255,255,0.5)',
+  padding: '3px 8px',
+  fontFamily: "'Space Mono', monospace",
+  fontSize: 9,
+  cursor: 'crosshair',
+};
+
+const COLUMNS = '24px 40px 80px 1fr 120px 70px 120px';
+
 const labelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 9,
@@ -35,6 +48,8 @@ export default function AdminShopPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [search, setSearch] = useState('');
 
   const fetchItems = useCallback(async () => {
     const res = await fetch('/api/shop');
@@ -96,11 +111,41 @@ export default function AdminShopPage() {
     }
   }
 
+  async function persistOrder(ordered: ShopItem[]) {
+    setItems(ordered);
+    await fetch('/api/admin/shop/reorder', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderedIds: ordered.map((i) => i.id) }),
+    });
+  }
+
+  function moveItem(idx: number, dir: -1 | 1) {
+    const j = idx + dir;
+    if (j < 0 || j >= items.length) return;
+    const next = [...items];
+    [next[idx], next[j]] = [next[j], next[idx]];
+    persistOrder(next);
+  }
+
+  function handleDrop(idx: number) {
+    if (dragIdx === null || dragIdx === idx) { setDragIdx(null); return; }
+    const next = [...items];
+    const [moved] = next.splice(dragIdx, 1);
+    next.splice(idx, 0, moved);
+    setDragIdx(null);
+    persistOrder(next);
+  }
+
   async function handleDelete(id: number) {
     if (!window.confirm('Delete this shop item?')) return;
     await fetch(`/api/admin/shop/${id}`, { method: 'DELETE' });
     await fetchItems();
   }
+
+  // Reordering a filtered subset would be ambiguous, so drag/arrows pause while searching.
+  const searching = search.trim() !== '';
+  const visible = items.filter((item) => matchesSearch(search, item.label, item.price, item.icon));
 
   return (
     <div>
@@ -133,7 +178,7 @@ export default function AdminShopPage() {
               textTransform: 'uppercase',
             }}
           >
-            {items.length} items
+            {items.length} items · order shown on the home page and /shop · drag rows or use the arrows to reorder
           </p>
         </div>
         {!showForm && (
@@ -252,6 +297,8 @@ export default function AdminShopPage() {
         </div>
       )}
 
+      <AdminSearch value={search} onChange={setSearch} shown={visible.length} total={items.length} note="clear search to reorder" />
+
       <div
         style={{
           background: '#111',
@@ -261,7 +308,7 @@ export default function AdminShopPage() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '80px 1fr 120px 120px',
+            gridTemplateColumns: COLUMNS,
             padding: '12px 20px',
             borderBottom: '1px solid rgba(255,255,255,0.08)',
             fontSize: 9,
@@ -270,13 +317,16 @@ export default function AdminShopPage() {
             color: 'rgba(255,255,255,0.35)',
           }}
         >
+          <div />
+          <div>#</div>
           <div>Icon</div>
           <div>Label</div>
           <div>Price</div>
+          <div>Order</div>
           <div>Actions</div>
         </div>
 
-        {items.length === 0 && (
+        {visible.length === 0 && (
           <div
             style={{
               padding: '32px 20px',
@@ -285,23 +335,31 @@ export default function AdminShopPage() {
               textAlign: 'center',
             }}
           >
-            No shop items yet.
+            {searching ? 'No matches.' : 'No shop items yet.'}
           </div>
         )}
 
-        {items.map((item) => (
+        {visible.map((item) => { const idx = items.indexOf(item); return (
           <div
             key={item.id}
+            draggable={!searching}
+            onDragStart={() => setDragIdx(idx)}
+            onDragOver={e => e.preventDefault()}
+            onDrop={() => handleDrop(idx)}
             style={{
               display: 'grid',
-              gridTemplateColumns: '80px 1fr 120px 120px',
+              gridTemplateColumns: COLUMNS,
               padding: '14px 20px',
               borderBottom: '1px solid rgba(255,255,255,0.06)',
               fontSize: 11,
               color: 'rgba(255,255,255,0.75)',
               alignItems: 'center',
+              opacity: dragIdx === idx ? 0.4 : 1,
+              cursor: searching ? 'default' : 'grab',
             }}
           >
+            <div style={{ color: 'rgba(255,255,255,0.25)', fontSize: 14, visibility: searching ? 'hidden' : 'visible' }} title="Drag to reorder">⠿</div>
+            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)' }}>{idx + 1}</div>
             <div
               style={{
                 fontSize: 20,
@@ -322,6 +380,10 @@ export default function AdminShopPage() {
               }}
             >
               {item.price}
+            </div>
+            <div style={{ display: 'flex', gap: 4 }}>
+              <button onClick={() => moveItem(idx, -1)} disabled={searching || idx === 0} style={{ ...smallBtnStyle, opacity: searching || idx === 0 ? 0.3 : 1 }}>↑</button>
+              <button onClick={() => moveItem(idx, 1)} disabled={searching || idx === items.length - 1} style={{ ...smallBtnStyle, opacity: searching || idx === items.length - 1 ? 0.3 : 1 }}>↓</button>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button
@@ -358,7 +420,7 @@ export default function AdminShopPage() {
               </button>
             </div>
           </div>
-        ))}
+        ); })}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { TraxxxItem } from '@/lib/db';
 import { getEmbedSrc } from '@/lib/embeds';
+import AdminSearch, { matchesSearch } from '../AdminSearch';
 
 const EMPTY_FORM = {
   title: '',
@@ -43,6 +44,7 @@ export default function AdminTraxxxPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState('');
 
   const fetchItems = useCallback(async () => {
     const res = await fetch('/api/traxxx');
@@ -118,6 +120,11 @@ export default function AdminTraxxxPage() {
 
   const previewSrc = form.sourceInput ? getEmbedSrc(form.platform, form.sourceInput) : null;
 
+  // Dates are stored as YYYY-MM-DD, so a string compare sorts them.
+  const visible = items
+    .filter((item) => matchesSearch(search, item.title, item.type, item.date, item.platform, item.description))
+    .sort((a, b) => b.date.localeCompare(a.date));
+
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 32 }}>
@@ -126,7 +133,7 @@ export default function AdminTraxxxPage() {
             TRAXXX
           </h1>
           <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
-            {items.length} total
+            {items.length} total · newest first
           </p>
         </div>
         {!showForm && (
@@ -231,6 +238,8 @@ export default function AdminTraxxxPage() {
         </div>
       )}
 
+      <AdminSearch value={search} onChange={setSearch} shown={visible.length} total={items.length} />
+
       <div style={{ background: '#111', border: '1px solid rgba(255,255,255,0.06)' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px 100px 90px 70px 100px', padding: '12px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)' }}>
           <div>Title</div>
@@ -241,13 +250,13 @@ export default function AdminTraxxxPage() {
           <div>Actions</div>
         </div>
 
-        {items.length === 0 && (
+        {visible.length === 0 && (
           <div style={{ padding: '32px 20px', fontSize: 11, color: 'rgba(255,255,255,0.25)', textAlign: 'center' }}>
-            No Traxxx items yet.
+            {items.length ? 'No matches.' : 'No Traxxx items yet.'}
           </div>
         )}
 
-        {items.map((item) => (
+        {visible.map((item) => (
           <div key={item.id} style={{ display: 'grid', gridTemplateColumns: '1fr 100px 100px 90px 70px 100px', padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: 11, color: 'rgba(255,255,255,0.75)', alignItems: 'center' }}>
             <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingRight: 12 }}>{item.title}</div>
             <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.45)', textTransform: 'capitalize' }}>{item.type}</div>

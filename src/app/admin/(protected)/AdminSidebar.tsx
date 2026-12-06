@@ -6,10 +6,11 @@ import { useRouter, usePathname } from 'next/navigation';
 const NAV_LINKS = [
   { href: '/admin', label: 'Dashboard' },
   { href: '/admin/events', label: 'Events' },
-  { href: '/admin/squad', label: 'Squad' },
   { href: '/admin/traxxx', label: 'Traxxx' },
-  { href: '/admin/shop', label: 'Shop' },
+  { href: '/admin/featured', label: 'Featured' },
   { href: '/admin/marquee', label: 'Home Page Ticker' },
+  { href: '/admin/shop', label: 'Shop' },
+  { href: '/admin/squad', label: 'Squad' },
 ];
 
 export default function AdminSidebar() {

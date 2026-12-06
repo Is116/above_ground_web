@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { MarqueeItem } from '@/lib/db';
+import AdminSearch, { matchesSearch } from '../AdminSearch';
 
 const inputStyle: React.CSSProperties = {
   background: '#1a1a1a',
@@ -40,6 +41,7 @@ export default function AdminMarqueePage() {
   const [editText, setEditText] = useState('');
   const [saving, setSaving] = useState(false);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [search, setSearch] = useState('');
 
   const fetchItems = useCallback(async () => {
     const res = await fetch('/api/marquee');
@@ -112,6 +114,10 @@ export default function AdminMarqueePage() {
     await fetchItems();
   }
 
+  // Reordering a filtered subset would be ambiguous, so drag/arrows pause while searching.
+  const searching = search.trim() !== '';
+  const visible = items.filter((item) => matchesSearch(search, item.text));
+
   return (
     <div>
       <div style={{ marginBottom: 32 }}>
@@ -162,6 +168,8 @@ export default function AdminMarqueePage() {
         </form>
       </div>
 
+      <AdminSearch value={search} onChange={setSearch} shown={visible.length} total={items.length} note="clear search to reorder" />
+
       {/* List */}
       <div style={{ background: '#111', border: '1px solid rgba(255,255,255,0.06)' }}>
         <div style={{
@@ -181,16 +189,16 @@ export default function AdminMarqueePage() {
           <div>Actions</div>
         </div>
 
-        {items.length === 0 && (
+        {visible.length === 0 && (
           <div style={{ padding: '32px 20px', fontSize: 11, color: 'rgba(255,255,255,0.25)', textAlign: 'center' }}>
-            No items yet.
+            {searching ? 'No matches.' : 'No items yet.'}
           </div>
         )}
 
-        {items.map((item, idx) => (
+        {visible.map((item) => { const idx = items.indexOf(item); return (
           <div
             key={item.id}
-            draggable
+            draggable={!searching}
             onDragStart={() => setDragIdx(idx)}
             onDragOver={e => e.preventDefault()}
             onDrop={() => handleDrop(idx)}
@@ -201,10 +209,10 @@ export default function AdminMarqueePage() {
               borderBottom: '1px solid rgba(255,255,255,0.06)',
               alignItems: 'center',
               opacity: dragIdx === idx ? 0.4 : 1,
-              cursor: 'grab',
+              cursor: searching ? 'default' : 'grab',
             }}
           >
-            <div style={{ color: 'rgba(255,255,255,0.25)', fontSize: 14 }} title="Drag to reorder">⠿</div>
+            <div style={{ color: 'rgba(255,255,255,0.25)', fontSize: 14, visibility: searching ? 'hidden' : 'visible' }} title="Drag to reorder">⠿</div>
 
             <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)', fontFamily: "'Space Mono', monospace" }}>
               {idx + 1}
@@ -261,13 +269,13 @@ export default function AdminMarqueePage() {
             <div style={{ display: 'flex', gap: 4 }}>
               <button
                 onClick={() => moveItem(idx, -1)}
-                disabled={idx === 0}
-                style={{ ...smallBtnStyle, opacity: idx === 0 ? 0.3 : 1 }}
+                disabled={searching || idx === 0}
+                style={{ ...smallBtnStyle, opacity: searching || idx === 0 ? 0.3 : 1 }}
               >↑</button>
               <button
                 onClick={() => moveItem(idx, 1)}
-                disabled={idx === items.length - 1}
-                style={{ ...smallBtnStyle, opacity: idx === items.length - 1 ? 0.3 : 1 }}
+                disabled={searching || idx === items.length - 1}
+                style={{ ...smallBtnStyle, opacity: searching || idx === items.length - 1 ? 0.3 : 1 }}
               >↓</button>
             </div>
 
@@ -300,7 +308,7 @@ export default function AdminMarqueePage() {
               )}
             </div>
           </div>
-        ))}
+        ); })}
       </div>
     </div>
   );

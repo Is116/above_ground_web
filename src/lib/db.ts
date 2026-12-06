@@ -32,6 +32,7 @@ export type Event = {
   soundcloud: string | null
   ticketUrl: string | null
   featured: boolean
+  featuredPosition: number | null
 }
 
 export type SquadMember = {
@@ -56,6 +57,7 @@ export type ShopItem = {
   icon: string
   label: string
   price: string
+  position: number
 }
 
 export type MarqueeItem = {
@@ -76,6 +78,7 @@ export type TraxxxItem = {
   sourceInput: string
   featured: boolean
   position: number
+  featuredPosition: number | null
 }
 
 export function getEvents(): Promise<Event[]> {
@@ -116,7 +119,7 @@ export function getEventsByArtist(name: string): Promise<Event[]> {
 }
 
 export function getShopItems(): Promise<ShopItem[]> {
-  return prisma.shopItem.findMany({ orderBy: { id: 'asc' } })
+  return prisma.shopItem.findMany({ orderBy: [{ position: 'asc' }, { id: 'asc' }] })
 }
 
 export function getMarqueeItems(): Promise<MarqueeItem[]> {
@@ -131,12 +134,13 @@ export function getFeaturedTraxxxItems(): Promise<TraxxxItem[]> {
   return prisma.traxxxItem.findMany({ where: { featured: true }, orderBy: { position: 'asc' } })
 }
 
-export function createEvent(data: Omit<Event, 'id'>): Promise<Event> {
+export function createEvent(data: Omit<Event, 'id' | 'featuredPosition'>): Promise<Event> {
   return prisma.event.create({ data })
 }
 
-export function updateEvent(id: number, data: Omit<Event, 'id'>): Promise<Event> {
-  return prisma.event.update({ where: { id }, data })
+// Unfeaturing clears the item's slot in the Featured order, so re-featuring it later puts it at the end.
+export function updateEvent(id: number, data: Omit<Event, 'id' | 'featuredPosition'>): Promise<Event> {
+  return prisma.event.update({ where: { id }, data: data.featured ? data : { ...data, featuredPosition: null } })
 }
 
 export function deleteEvent(id: number): Promise<Event> {
@@ -155,11 +159,12 @@ export function deleteSquadMember(id: number): Promise<SquadMember> {
   return prisma.squadMember.delete({ where: { id } })
 }
 
-export function createShopItem(data: Omit<ShopItem, 'id'>): Promise<ShopItem> {
-  return prisma.shopItem.create({ data })
+export async function createShopItem(data: Omit<ShopItem, 'id' | 'position'>): Promise<ShopItem> {
+  const count = await prisma.shopItem.count()
+  return prisma.shopItem.create({ data: { ...data, position: count } })
 }
 
-export function updateShopItem(id: number, data: Omit<ShopItem, 'id'>): Promise<ShopItem> {
+export function updateShopItem(id: number, data: Omit<ShopItem, 'id' | 'position'>): Promise<ShopItem> {
   return prisma.shopItem.update({ where: { id }, data })
 }
 
@@ -186,15 +191,33 @@ export async function reorderMarqueeItems(orderedIds: number[]): Promise<void> {
   )
 }
 
-export async function createTraxxxItem(data: Omit<TraxxxItem, 'id' | 'position'>): Promise<TraxxxItem> {
+export async function createTraxxxItem(data: Omit<TraxxxItem, 'id' | 'position' | 'featuredPosition'>): Promise<TraxxxItem> {
   const count = await prisma.traxxxItem.count()
   return prisma.traxxxItem.create({ data: { ...data, position: count } })
 }
 
-export function updateTraxxxItem(id: number, data: Omit<TraxxxItem, 'id' | 'position'>): Promise<TraxxxItem> {
-  return prisma.traxxxItem.update({ where: { id }, data })
+export function updateTraxxxItem(id: number, data: Omit<TraxxxItem, 'id' | 'position' | 'featuredPosition'>): Promise<TraxxxItem> {
+  return prisma.traxxxItem.update({ where: { id }, data: data.featured ? data : { ...data, featuredPosition: null } })
 }
 
 export function deleteTraxxxItem(id: number): Promise<TraxxxItem> {
   return prisma.traxxxItem.delete({ where: { id } })
+}
+
+export async function reorderShopItems(orderedIds: number[]): Promise<void> {
+  await prisma.$transaction(
+    orderedIds.map((id, position) => prisma.shopItem.update({ where: { id }, data: { position } }))
+  )
+}
+
+export type FeaturedRef = { kind: 'event' | 'traxxx'; id: number }
+
+export async function reorderFeaturedItems(ordered: FeaturedRef[]): Promise<void> {
+  await prisma.$transaction(
+    ordered.map(({ kind, id }, featuredPosition) =>
+      kind === 'event'
+        ? prisma.event.update({ where: { id }, data: { featuredPosition } })
+        : prisma.traxxxItem.update({ where: { id }, data: { featuredPosition } })
+    )
+  )
 }

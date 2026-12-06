@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Event } from '@/lib/db';
 import { useUploadThing } from '@/lib/uploadthing';
+import { eventDate } from '@/lib/eventDate';
+import AdminSearch, { matchesSearch } from '../AdminSearch';
 
 const MONTH_ABBR = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const MONTH_TO_NUM: Record<string, string> = {
@@ -77,6 +79,7 @@ export default function AdminEventsPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [search, setSearch] = useState('');
 
   const { startUpload } = useUploadThing('eventGallery', {
     onClientUploadComplete: (res) => {
@@ -206,6 +209,10 @@ export default function AdminEventsPage() {
     e.target.value = '';
   }
 
+  const visible = events
+    .filter((ev) => matchesSearch(search, ev.title, ev.venue, ev.city, ev.type === 'ag' ? 'AG' : 'Community', ev.month, ev.day, ev.year, ev.artists))
+    .sort((a, b) => eventDate(b).getTime() - eventDate(a).getTime());
+
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 32 }}>
@@ -214,7 +221,7 @@ export default function AdminEventsPage() {
             EVENTS
           </h1>
           <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
-            {events.length} total
+            {events.length} total · newest first
           </p>
         </div>
         {!showForm && (
@@ -386,6 +393,8 @@ export default function AdminEventsPage() {
         </div>
       )}
 
+      <AdminSearch value={search} onChange={setSearch} shown={visible.length} total={events.length} />
+
       {/* Event list table */}
       <div style={{ background: '#111', border: '1px solid rgba(255,255,255,0.06)' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '80px 110px 1fr 140px 160px 70px 100px', padding: '12px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)' }}>
@@ -398,13 +407,13 @@ export default function AdminEventsPage() {
           <div>Actions</div>
         </div>
 
-        {events.length === 0 && (
+        {visible.length === 0 && (
           <div style={{ padding: '32px 20px', fontSize: 11, color: 'rgba(255,255,255,0.25)', textAlign: 'center' }}>
-            No events yet.
+            {events.length ? 'No matches.' : 'No events yet.'}
           </div>
         )}
 
-        {events.map((event) => (
+        {visible.map((event) => (
           <div
             key={event.id}
             style={{ display: 'grid', gridTemplateColumns: '80px 110px 1fr 140px 160px 70px 100px', padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: 11, color: 'rgba(255,255,255,0.75)', alignItems: 'center' }}

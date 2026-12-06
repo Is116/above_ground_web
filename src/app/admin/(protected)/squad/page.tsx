@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { SquadMember } from '@/lib/db';
+import AdminSearch, { matchesSearch } from '../AdminSearch';
 
 type GalleryItem = { url: string; isMain: boolean; visible: boolean };
 type TraxxItem = { url: string; type: 'Single' | 'Release' | 'DJ Mix' };
@@ -96,6 +97,7 @@ export default function AdminSquadPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState('');
 
   const fetchMembers = useCallback(async () => {
     const res = await fetch('/api/squad');
@@ -241,13 +243,17 @@ export default function AdminSquadPage() {
     await fetchMembers();
   }
 
+  const visible = members
+    .filter((m) => matchesSearch(search, m.name, m.slug, m.role, m.initials, m.alsoKnownAs, m.bpm))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
   return (
     <div>
       {/* Header row */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 32 }}>
         <div>
           <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>SQUAD</h1>
-          <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>{members.length} members</p>
+          <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>{members.length} members · A–Z</p>
         </div>
         {!showForm && (
           <button onClick={handleAdd} style={{ background: '#00ffcc', color: '#0a0a0a', border: 'none', padding: '8px 20px', fontFamily: "'Space Mono', monospace", fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'crosshair' }}>
@@ -406,15 +412,17 @@ export default function AdminSquadPage() {
         </div>
       )}
 
+      <AdminSearch value={search} onChange={setSearch} shown={visible.length} total={members.length} />
+
       {/* Member list */}
       <div style={{ background: '#111', border: '1px solid rgba(255,255,255,0.06)' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '50px 1fr 160px 1fr 50px 100px', padding: '12px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)' }}>
           <div>Init.</div><div>Name</div><div>Slug</div><div>Role</div><div>BPM</div><div>Actions</div>
         </div>
-        {members.length === 0 && (
-          <div style={{ padding: '32px 20px', fontSize: 11, color: 'rgba(255,255,255,0.25)', textAlign: 'center' }}>No squad members yet.</div>
+        {visible.length === 0 && (
+          <div style={{ padding: '32px 20px', fontSize: 11, color: 'rgba(255,255,255,0.25)', textAlign: 'center' }}>{members.length ? 'No matches.' : 'No squad members yet.'}</div>
         )}
-        {members.map((member) => (
+        {visible.map((member) => (
           <div key={member.id} style={{ display: 'grid', gridTemplateColumns: '50px 1fr 160px 1fr 50px 100px', padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: 11, color: 'rgba(255,255,255,0.75)', alignItems: 'center' }}>
             <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 16, color: '#00ffcc', letterSpacing: '0.05em' }}>{member.initials}</div>
             <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingRight: 12 }}>{member.name}</div>
