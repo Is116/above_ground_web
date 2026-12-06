@@ -54,7 +54,7 @@ export default function GallerySlideshow({ items, title, venue, city, artists, s
   return (
     <div style={{ position: 'relative', width: '100%', background: '#000' }}>
       {/* Media */}
-      <div style={{ position: 'relative', width: '100%', aspectRatio: '820/312', overflow: 'hidden' }}>
+      <div className="evp-media">
         {vid ? (
           <video
             ref={videoRef}
@@ -99,7 +99,7 @@ export default function GallerySlideshow({ items, title, venue, city, artists, s
         )}
 
         {/* Event info overlay */}
-        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '20px 40px 20px' }}>
+        <div className="evp-overlay">
           <div style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#00ffcc', marginBottom: 10 }}>
             {venue} · {city}
           </div>

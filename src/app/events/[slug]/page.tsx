@@ -34,11 +34,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <div style={{ paddingTop: 64 }}>
 
         {/* Timeline date bar */}
-        <div style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', background: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 40px', height: 44 }}>
+        <div className="evp-timeline">
           <Link href="/events" style={{ ...mono, fontSize: 9, color: 'rgba(255,255,255,0.35)', textDecoration: 'none' }}>
             ← All Events
           </Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+          <div className="evp-timeline-mid">
             <span style={{ ...mono, fontSize: 9, color: 'rgba(255,255,255,0.35)' }}>
               {event.month} {event.day}, {event.year}
             </span>
@@ -46,7 +46,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               {event.type === 'ag' ? '↑ AG Event' : '■ Community'}
             </span>
           </div>
-          <span style={{ ...mono, fontSize: 9, color: 'rgba(255,255,255,0.2)' }}>
+          <span className="evp-timeline-tag" style={{ ...mono, fontSize: 9, color: 'rgba(255,255,255,0.2)' }}>
             Really Underground, Really Outside. est. 2021.
           </span>
         </div>
@@ -63,7 +63,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           />
         ) : (
           /* No-gallery header fallback */
-          <div style={{ padding: '80px 40px 60px', background: '#0a0a0a', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+          <div className="section-pad-top" style={{ background: '#0a0a0a', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
             <div style={{ ...mono, fontSize: 9, color: 'rgba(255,255,255,0.3)', marginBottom: 12 }}>
               {event.venue} · {event.city}
             </div>
@@ -75,7 +75,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
         {/* Recordings block */}
         {event.soundcloud && (
-          <section style={{ padding: '64px 40px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+          <section className="evp-recordings">
             <div style={{ maxWidth: 860, margin: '0 auto' }}>
               <div style={{ ...mono, fontSize: 13, color: '#00ffcc', marginBottom: 28 }}>
                 Relive the wickedest sounds →
@@ -95,7 +95,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
         {/* TY block */}
         {event.thankyou && (
-          <section style={{ padding: '64px 40px', background: '#080808', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+          <section className="evp-ty">
             <div style={{ maxWidth: 640, margin: '0 auto' }}>
               <div style={{ ...mono, fontSize: 9, color: '#00ffcc', marginBottom: 20 }}>
                 From the AG family:
