@@ -267,10 +267,10 @@ a, button { cursor: crosshair; }
 }
 
 /* ─── Home: What's The Word (featured cards) ─── */
-.wtw-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; text-align: left; }
-.wtw-card  { display: grid; grid-template-columns: 132px 1fr; gap: 20px; align-items: center; padding: 18px; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(4px); }
+.wtw-grid  { display: grid; grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; text-align: left; }
+.wtw-card  { display: grid; grid-template-columns: 148px 1fr; gap: 24px; align-items: center; padding: 6px 0 6px 22px; border-left: 2px solid var(--accent-cyan); }
 .wtw-media { display: flex; flex-direction: column; gap: 8px; }
-.wtw-thumb { position: relative; aspect-ratio: 4 / 5; background: #0a0a0a; overflow: hidden; }
+.wtw-thumb { position: relative; aspect-ratio: 4 / 5; background: #0a0a0a; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.5); }
 .wtw-body  { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; overflow-wrap: anywhere; }
 .wtw-nav   { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 24px; }
 .wtw-nav > button { background: none; border: none; padding: 4px 8px; font-size: 22px; line-height: 1; color: rgba(255,255,255,0.4); transition: color 0.2s; }
@@ -315,8 +315,7 @@ a, button { cursor: crosshair; }
 .evs-backdrop > div { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity 1.2s ease; }
 
 @media (max-width: 768px) {
-  .wtw-grid { grid-template-columns: 1fr; }
-  .wtw-card { grid-template-columns: 104px 1fr; gap: 16px; padding: 14px; }
+  .wtw-card { grid-template-columns: 112px 1fr; gap: 16px; padding: 4px 0 4px 16px; }
 
   .evs         { grid-template-columns: 32px 1fr 32px; }
   .evs-nav     { font-size: 30px; padding: 8px 4px; }

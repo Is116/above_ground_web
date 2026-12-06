@@ -7,7 +7,6 @@ import type { Event, TraxxxItem } from "@/lib/db";
 import type { FeaturedEntry } from "@/lib/featured";
 import { eventDate, isUpcoming } from "@/lib/eventDate";
 import { canOptimize } from "@/lib/images";
-import { useMediaQuery } from "@/lib/useInView";
 
 const mono: React.CSSProperties = {
   fontFamily: "var(--font-mono), monospace",
@@ -32,13 +31,12 @@ const linkStyle: React.CSSProperties = {
   textUnderlineOffset: 4,
 };
 
-// Items shown at once: 4 on desktop, 2 on phones (where the cards stack in one column).
-const PAGE_SIZE_DESKTOP = 4;
-const PAGE_SIZE_PHONE = 2;
+// One item shown at a time, on every screen size.
+const PAGE_SIZE = 1;
 const ROTATE_MS = 6000;
 
 /**
- * Featured items on the home page hero, in the admin Featured order: 4 cards at a time (2 on phones).
+ * Featured items on the home page hero, in the admin Featured order: one card at a time.
  * With more items than that, the set rotates (every set is full, wrapping around to fill the last one).
  */
 export default function WhatsTheWord({ entries }: { entries: FeaturedEntry[] }) {
@@ -48,8 +46,7 @@ export default function WhatsTheWord({ entries }: { entries: FeaturedEntry[] }) 
   // Only rendered after the client fetch, so window is available.
   const [reduceMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  const isPhone = useMediaQuery("(max-width: 768px)");
-  const pageSize = isPhone ? PAGE_SIZE_PHONE : PAGE_SIZE_DESKTOP;
+  const pageSize = PAGE_SIZE;
   const pageCount = Math.ceil(entries.length / pageSize);
   const current = pageCount ? page % pageCount : 0;
 
