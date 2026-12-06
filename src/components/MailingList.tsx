@@ -33,7 +33,7 @@ export default function MailingList() {
       <div style={{ maxWidth: 560, margin: "0 auto" }}>
         <p
           style={{
-            fontFamily: "'Space Mono', monospace",
+            fontFamily: "var(--font-mono), monospace",
             fontSize: 9,
             letterSpacing: "0.4em",
             textTransform: "uppercase",
@@ -45,7 +45,7 @@ export default function MailingList() {
         </p>
         <h2
           style={{
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "var(--font-bebas), sans-serif",
             fontSize: "clamp(36px, 8vw, 64px)",
             letterSpacing: "0.05em",
             lineHeight: 1,
@@ -87,7 +87,7 @@ export default function MailingList() {
               border: "1px solid rgba(255,255,255,0.12)",
               borderRight: "none",
               color: "var(--white)",
-              fontFamily: "'Space Mono', monospace",
+              fontFamily: "var(--font-mono), monospace",
               fontSize: 12,
               padding: "14px 18px",
               outline: "none",
@@ -104,7 +104,7 @@ export default function MailingList() {
               background: "var(--accent-cyan)",
               color: "var(--black)",
               border: "none",
-              fontFamily: "'Space Mono', monospace",
+              fontFamily: "var(--font-mono), monospace",
               fontSize: 10,
               letterSpacing: "0.2em",
               textTransform: "uppercase",
@@ -123,7 +123,7 @@ export default function MailingList() {
         <p
           style={{
             marginTop: 16,
-            fontFamily: "'Space Mono', monospace",
+            fontFamily: "var(--font-mono), monospace",
             fontSize: 10,
             color: msgColor,
             letterSpacing: "0.1em",

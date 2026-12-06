@@ -35,7 +35,7 @@ export default function AdminSearch({
           border: '1px solid rgba(255,255,255,0.15)',
           color: '#fff',
           padding: '8px 12px',
-          fontFamily: "'Space Mono', monospace",
+          fontFamily: "var(--font-mono), monospace",
           fontSize: 12,
           outline: 'none',
           width: 'min(360px, 100%)',

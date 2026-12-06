@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import Image from "next/image";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import type { Event } from "@/lib/db";
+import { canOptimize } from "@/lib/images";
 
 // ── Timeline helpers ──────────────────────────────────────────────────────────
 
@@ -29,7 +31,7 @@ function isPastMs(e: Event, now: number): boolean {
 // ── Shared styles ─────────────────────────────────────────────────────────────
 
 const mono: React.CSSProperties = {
-  fontFamily: "'Space Mono', monospace",
+  fontFamily: "var(--font-mono), monospace",
   letterSpacing: "0.15em",
   textTransform: "uppercase" as const,
 };
@@ -143,7 +145,7 @@ export default function EventsPage() {
         {/* ── Page header ───────────────────────────────────────────────────── */}
         <div className="events-header">
           <p style={{ ...mono, fontSize: 9, color: "rgba(255,255,255,0.3)", marginBottom: 10 }}>01 / Events</p>
-          <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(40px, 8vw, 72px)", letterSpacing: "0.05em", lineHeight: 1, marginBottom: 10 }}>
+          <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(40px, 8vw, 72px)", letterSpacing: "0.05em", lineHeight: 1, marginBottom: 10 }}>
             Events
           </h1>
           <p style={{ ...mono, fontSize: 10, color: "rgba(255,255,255,0.4)" }}>
@@ -354,8 +356,16 @@ export default function EventsPage() {
                 thumb.match(/\.(mp4|webm|mov)(\?|$)/i) ? (
                   <video src={thumb} autoPlay muted loop playsInline style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                 ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={thumb} alt="" width={1080} height={1080} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                  <Image
+                    src={thumb}
+                    alt=""
+                    fill
+                    sizes="(max-width: 768px) 100vw, 480px"
+                    loading="eager"
+                    fetchPriority="high"
+                    unoptimized={!canOptimize(thumb)}
+                    style={{ objectFit: "cover" }}
+                  />
                 )
               ) : (
                 <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", minHeight: 280 }}>
@@ -383,7 +393,7 @@ export default function EventsPage() {
               </div>
 
               {/* Title */}
-              <h2 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(24px, 3.5vw, 44px)", letterSpacing: "0.04em", lineHeight: 1.05, margin: 0 }}>
+              <h2 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(24px, 3.5vw, 44px)", letterSpacing: "0.04em", lineHeight: 1.05, margin: 0 }}>
                 {selected.title}
               </h2>
 
@@ -400,7 +410,7 @@ export default function EventsPage() {
               )}
 
               {/* Dynamic subtext */}
-              <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, letterSpacing: "0.05em", color: past ? "rgba(255,255,255,0.3)" : "#00ffcc", margin: 0 }}>
+              <p style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 20, letterSpacing: "0.05em", color: past ? "rgba(255,255,255,0.3)" : "#00ffcc", margin: 0 }}>
                 {past ? "Absolute Scenes." : "Who's Pullin Up?"}
               </p>
 
@@ -496,7 +506,7 @@ export default function EventsPage() {
 
                 {/* Title + venue inline */}
                 <div className="event-row-body">
-                  <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, letterSpacing: "0.04em", lineHeight: 1.1, flexShrink: 0 }}>
+                  <span style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 20, letterSpacing: "0.04em", lineHeight: 1.1, flexShrink: 0 }}>
                     {ev.title}
                   </span>
                   <span style={{ ...mono, fontSize: 8, color: "var(--gray)", whiteSpace: "nowrap" }}>

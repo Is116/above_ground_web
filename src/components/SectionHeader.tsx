@@ -17,7 +17,7 @@ export default function SectionHeader({ num, title, sub }: SectionHeaderProps) {
     >
       <span
         style={{
-          fontFamily: "'Space Mono', monospace",
+          fontFamily: "var(--font-mono), monospace",
           fontSize: 9,
           letterSpacing: "0.3em",
           textTransform: "uppercase",
@@ -29,7 +29,7 @@ export default function SectionHeader({ num, title, sub }: SectionHeaderProps) {
       </span>
       <h2
         style={{
-          fontFamily: "'Bebas Neue', sans-serif",
+          fontFamily: "var(--font-bebas), sans-serif",
           fontSize: "clamp(36px, 7vw, 72px)",
           letterSpacing: "0.05em",
           lineHeight: 1,
@@ -42,7 +42,7 @@ export default function SectionHeader({ num, title, sub }: SectionHeaderProps) {
       {sub && (
         <span
           style={{
-            fontFamily: "'Space Mono', monospace",
+            fontFamily: "var(--font-mono), monospace",
             fontSize: 9,
             letterSpacing: "0.3em",
             textTransform: "uppercase",

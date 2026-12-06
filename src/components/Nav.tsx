@@ -31,7 +31,7 @@ export default function Nav() {
   }, []);
 
   const monoSm: React.CSSProperties = {
-    fontFamily: "'Space Mono', monospace",
+    fontFamily: "var(--font-mono), monospace",
     fontSize: 10,
     letterSpacing: "0.18em",
     textTransform: "uppercase",
@@ -121,7 +121,7 @@ export default function Nav() {
             href={l.href}
             onClick={() => setMenuOpen(false)}
             style={{
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "var(--font-bebas), sans-serif",
               fontSize: 28,
               letterSpacing: "0.06em",
               color: "var(--white)",
@@ -139,7 +139,7 @@ export default function Nav() {
           }}
           style={{
             marginTop: 8,
-            fontFamily: "'Space Mono', monospace",
+            fontFamily: "var(--font-mono), monospace",
             fontSize: 10,
             letterSpacing: "0.2em",
             textTransform: "uppercase",

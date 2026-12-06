@@ -1,6 +1,8 @@
 'use client';
 
+import Image from 'next/image';
 import { useState, useEffect, useRef } from 'react';
+import { canOptimize, isVideo } from '@/lib/images';
 
 interface Props {
   items: string[];
@@ -9,10 +11,6 @@ interface Props {
   city: string;
   artists: string | null;
   squadSlugs: string[];
-}
-
-function isVideo(url: string) {
-  return /\.(mp4|webm|mov)(\?|$)/i.test(url);
 }
 
 function parseArtists(raw: string | null, slugs: string[]): Array<{ name: string; slug: string | null }> {
@@ -47,6 +45,11 @@ export default function GallerySlideshow({ items, title, venue, city, artists, s
 
   const current = items[idx];
   const vid = isVideo(current);
+  // The current photo plus the next one, mounted invisibly so it's already loaded when the slideshow
+  // advances. Keyed by URL, React keeps the preloaded element when it becomes current: an instant crossfade
+  // instead of a blank frame while it downloads.
+  const next = items[(idx + 1) % items.length];
+  const photos = [...new Set([current, next])].filter(url => !isVideo(url));
 
   return (
     <div style={{ position: 'relative', width: '100%', background: '#000' }}>
@@ -63,17 +66,20 @@ export default function GallerySlideshow({ items, title, venue, city, artists, s
             onEnded={() => setIdx(i => (i + 1) % items.length)}
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={current}
-            src={current}
+        ) : null}
+        {!vid && photos.map(url => (
+          <Image
+            key={url}
+            src={url}
             alt=""
-            width={1640}
-            height={624}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'opacity 0.5s' }}
+            fill
+            sizes="100vw"
+            loading="eager"
+            fetchPriority={url === current && idx === 0 ? 'high' : 'auto'}
+            unoptimized={!canOptimize(url)}
+            style={{ objectFit: 'cover', transition: 'opacity 0.5s', opacity: url === current ? 1 : 0 }}
           />
-        )}
+        ))}
 
         {/* Gradient overlay */}
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 50%, transparent 100%)' }} />
@@ -94,10 +100,10 @@ export default function GallerySlideshow({ items, title, venue, city, artists, s
 
         {/* Event info overlay */}
         <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '20px 40px 20px' }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#00ffcc', marginBottom: 10 }}>
+          <div style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#00ffcc', marginBottom: 10 }}>
             {venue} · {city}
           </div>
-          <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(32px, 6vw, 64px)', letterSpacing: '0.04em', lineHeight: 1, color: '#fff', marginBottom: parsed.length ? 16 : 0 }}>
+          <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 'clamp(32px, 6vw, 64px)', letterSpacing: '0.04em', lineHeight: 1, color: '#fff', marginBottom: parsed.length ? 16 : 0 }}>
             {title}
           </h1>
           {parsed.length > 0 && (
@@ -107,12 +113,12 @@ export default function GallerySlideshow({ items, title, venue, city, artists, s
                   <a
                     key={name}
                     href={`/members/${slug}`}
-                    style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#00ffcc', textDecoration: 'none' }}
+                    style={{ fontFamily: "var(--font-mono), monospace", fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#00ffcc', textDecoration: 'none' }}
                   >
                     {name} ↗
                   </a>
                 ) : (
-                  <span key={name} style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)' }}>
+                  <span key={name} style={{ fontFamily: "var(--font-mono), monospace", fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)' }}>
                     {name}
                   </span>
                 )

@@ -34,6 +34,7 @@ export default function TwitchEmbed({ autoplay = true }: { autoplay?: boolean })
         <iframe
           title="AboveGround Live on Twitch"
           src={buildSrc(parents, autoplay)}
+          loading="lazy"
           allowFullScreen
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none" }}
         />

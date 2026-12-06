@@ -1,20 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Event, TraxxxItem } from "@/lib/db";
 import type { FeaturedEntry } from "@/lib/featured";
 import { eventDate, isUpcoming } from "@/lib/eventDate";
+import { canOptimize } from "@/lib/images";
 
 const mono: React.CSSProperties = {
-  fontFamily: "'Space Mono', monospace",
+  fontFamily: "var(--font-mono), monospace",
   fontSize: 9,
   letterSpacing: "0.22em",
   textTransform: "uppercase",
 };
 
 const titleStyle: React.CSSProperties = {
-  fontFamily: "'Bebas Neue', sans-serif",
+  fontFamily: "var(--font-bebas), sans-serif",
   fontSize: "clamp(24px, 3.4vw, 34px)",
   letterSpacing: "0.04em",
   lineHeight: 1.05,
@@ -102,8 +104,15 @@ function Card({ image, badge, children }: { image: string | null; badge: React.R
     <div className="wtw-card">
       <div className="wtw-media">
         <div className="wtw-thumb">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={image ?? "/logos/logo-nobg.png"} alt="" style={{ objectFit: image ? "cover" : "contain", padding: image ? 0 : 12 }} />
+          {/* Card thumbnails are 104–132px wide; the optimizer serves a small WebP instead of the original. */}
+          <Image
+            src={image ?? "/logos/logo-nobg.png"}
+            alt=""
+            fill
+            sizes="(max-width: 768px) 104px, 132px"
+            unoptimized={!canOptimize(image ?? "/logos/logo-nobg.png")}
+            style={{ objectFit: image ? "cover" : "contain", padding: image ? 0 : 12 }}
+          />
         </div>
         {badge}
       </div>

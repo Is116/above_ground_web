@@ -10,7 +10,7 @@ const inputStyle: React.CSSProperties = {
   border: '1px solid rgba(255,255,255,0.15)',
   color: '#fff',
   padding: '8px 12px',
-  fontFamily: "'Space Mono', monospace",
+  fontFamily: "var(--font-mono), monospace",
   fontSize: 12,
   flex: 1,
   outline: 'none',
@@ -32,7 +32,7 @@ const smallBtnStyle: React.CSSProperties = {
   border: '1px solid rgba(255,255,255,0.15)',
   color: 'rgba(255,255,255,0.5)',
   padding: '3px 8px',
-  fontFamily: "'Space Mono', monospace",
+  fontFamily: "var(--font-mono), monospace",
   fontSize: 9,
   cursor: 'crosshair',
 };
@@ -118,7 +118,7 @@ export default function AdminMarqueePage() {
   return (
     <div>
       <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
+        <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
           HOME PAGE TICKER
         </h1>
         <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
@@ -149,7 +149,7 @@ export default function AdminMarqueePage() {
                 color: '#0a0a0a',
                 border: 'none',
                 padding: '8px 20px',
-                fontFamily: "'Space Mono', monospace",
+                fontFamily: "var(--font-mono), monospace",
                 fontSize: 11,
                 fontWeight: 700,
                 letterSpacing: '0.1em',
@@ -194,7 +194,7 @@ export default function AdminMarqueePage() {
           >
             <div className="adm-card-hide" style={{ color: 'rgba(255,255,255,0.25)', fontSize: 14, visibility: searching ? 'hidden' : 'visible' }} title="Drag to reorder">⠿</div>
 
-            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)', fontFamily: "'Space Mono', monospace" }}>
+            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)', fontFamily: "var(--font-mono), monospace" }}>
               {idx + 1}
             </div>
 
@@ -214,7 +214,7 @@ export default function AdminMarqueePage() {
                     disabled={saving}
                     style={{
                       background: '#00ffcc', color: '#0a0a0a', border: 'none',
-                      padding: '6px 14px', fontFamily: "'Space Mono', monospace",
+                      padding: '6px 14px', fontFamily: "var(--font-mono), monospace",
                       fontSize: 10, fontWeight: 700, cursor: 'crosshair',
                     }}
                   >
@@ -225,7 +225,7 @@ export default function AdminMarqueePage() {
                     style={{
                       background: 'transparent', color: 'rgba(255,255,255,0.4)',
                       border: '1px solid rgba(255,255,255,0.12)',
-                      padding: '6px 12px', fontFamily: "'Space Mono', monospace",
+                      padding: '6px 12px', fontFamily: "var(--font-mono), monospace",
                       fontSize: 10, cursor: 'crosshair',
                     }}
                   >
@@ -234,7 +234,7 @@ export default function AdminMarqueePage() {
                 </div>
               ) : (
                 <span style={{
-                  fontFamily: "'Space Mono', monospace",
+                  fontFamily: "var(--font-mono), monospace",
                   fontSize: 11,
                   letterSpacing: '0.15em',
                   textTransform: 'uppercase',
@@ -267,7 +267,7 @@ export default function AdminMarqueePage() {
                     style={{
                       background: 'transparent', border: '1px solid rgba(0,255,204,0.3)',
                       color: '#00ffcc', padding: '4px 10px',
-                      fontFamily: "'Space Mono', monospace", fontSize: 9,
+                      fontFamily: "var(--font-mono), monospace", fontSize: 9,
                       letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair',
                     }}
                   >
@@ -278,7 +278,7 @@ export default function AdminMarqueePage() {
                     style={{
                       background: 'transparent', border: '1px solid rgba(255,68,68,0.3)',
                       color: '#ff4444', padding: '4px 10px',
-                      fontFamily: "'Space Mono', monospace", fontSize: 9,
+                      fontFamily: "var(--font-mono), monospace", fontSize: 9,
                       letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair',
                     }}
                   >

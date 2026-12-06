@@ -12,7 +12,7 @@ const smallBtnStyle: React.CSSProperties = {
   border: '1px solid rgba(255,255,255,0.15)',
   color: 'rgba(255,255,255,0.5)',
   padding: '3px 8px',
-  fontFamily: "'Space Mono', monospace",
+  fontFamily: "var(--font-mono), monospace",
   fontSize: 9,
   cursor: 'crosshair',
 };
@@ -86,7 +86,7 @@ export default function AdminFeaturedPage() {
   return (
     <div>
       <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
+        <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
           FEATURED
         </h1>
         <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>

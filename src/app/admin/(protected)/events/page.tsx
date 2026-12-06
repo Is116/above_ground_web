@@ -1,9 +1,12 @@
 'use client';
 
+import Image from 'next/image';
 import { useState, useEffect, useCallback } from 'react';
 import type { Event } from '@/lib/db';
 import { useUploadThing } from '@/lib/uploadthing';
 import { eventDate } from '@/lib/eventDate';
+import { canOptimize, isVideo } from '@/lib/images';
+import { compressImage } from '@/lib/compressImage';
 import AdminSearch, { matchesSearch } from '../AdminSearch';
 import { saveJson } from '../saveJson';
 
@@ -64,7 +67,7 @@ const inputStyle: React.CSSProperties = {
   border: '1px solid rgba(255,255,255,0.15)',
   color: '#fff',
   padding: '8px 12px',
-  fontFamily: "'Space Mono', monospace",
+  fontFamily: "var(--font-mono), monospace",
   fontSize: 12,
   width: '100%',
   outline: 'none',
@@ -86,6 +89,7 @@ export default function AdminEventsPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadLabel, setUploadLabel] = useState('');
   const [search, setSearch] = useState('');
 
   const { startUpload } = useUploadThing('eventGallery', {
@@ -94,7 +98,10 @@ export default function AdminEventsPage() {
       setForm((f) => ({ ...f, gallery: [...f.gallery, ...newUrls] }));
       setUploading(false);
     },
-    onUploadError: () => setUploading(false),
+    onUploadError: (error) => {
+      setUploading(false);
+      window.alert(`Upload failed: ${error.message}`);
+    },
   });
 
   const fetchEvents = useCallback(async () => {
@@ -200,11 +207,25 @@ export default function AdminEventsPage() {
   }
 
   async function handleFileInput(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = e.target.files;
-    if (!files?.length) return;
-    setUploading(true);
-    await startUpload(Array.from(files));
+    const picked = Array.from(e.target.files ?? []);
     e.target.value = '';
+    if (!picked.length) return;
+    setUploading(true);
+
+    // Shrink photos in the browser first (videos are left as they are).
+    setUploadLabel('OPTIMIZING...');
+    const files = await Promise.all(picked.map(compressImage));
+
+    // Limits from src/app/api/uploadthing/core.ts: catch them here so nothing fails silently.
+    const tooBig = files.filter((f) => f.size > (isVideo(f.name) || f.type.startsWith('video/') ? 512 : 8) * 1024 * 1024);
+    const ok = files.filter((f) => !tooBig.includes(f));
+    if (tooBig.length) {
+      window.alert(`Skipped (over the 8MB photo / 512MB video limit even after optimizing):\n${tooBig.map((f) => `• ${f.name} (${(f.size / 1024 / 1024).toFixed(1)}MB)`).join('\n')}`);
+    }
+    if (!ok.length) { setUploading(false); return; }
+
+    setUploadLabel('UPLOADING...');
+    await startUpload(ok);
   }
 
   const visible = events
@@ -215,7 +236,7 @@ export default function AdminEventsPage() {
     <div>
       <div className="admin-page-head">
         <div>
-          <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
+          <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
             EVENTS
           </h1>
           <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
@@ -225,7 +246,7 @@ export default function AdminEventsPage() {
         {!showForm && (
           <button
             onClick={handleAdd}
-            style={{ background: '#00ffcc', color: '#0a0a0a', border: 'none', padding: '8px 20px', fontFamily: "'Space Mono', monospace", fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'crosshair' }}
+            style={{ background: '#00ffcc', color: '#0a0a0a', border: 'none', padding: '8px 20px', fontFamily: "var(--font-mono), monospace", fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'crosshair' }}
           >
             + Add Event
           </button>
@@ -234,7 +255,7 @@ export default function AdminEventsPage() {
 
       {showForm && (
         <div style={{ background: '#111', border: '1px solid rgba(0,255,204,0.2)', padding: 28, marginBottom: 32 }}>
-          <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, letterSpacing: '0.06em', color: '#00ffcc', marginBottom: 20 }}>
+          <div style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 20, letterSpacing: '0.06em', color: '#00ffcc', marginBottom: 20 }}>
             {editingId !== null ? 'EDIT EVENT' : 'ADD EVENT'}
           </div>
           <form onSubmit={handleSubmit}>
@@ -340,8 +361,7 @@ export default function AdminEventsPage() {
                       {url.match(/\.(mp4|webm|mov)$/i) ? (
                         <video src={url} style={{ width: 80, height: 80, objectFit: 'cover', display: 'block' }} muted />
                       ) : (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={url} alt="" style={{ width: 80, height: 80, objectFit: 'cover', display: 'block' }} />
+                        <Image src={url} alt="" width={80} height={80} unoptimized={!canOptimize(url)} style={{ objectFit: 'cover', display: 'block' }} />
                       )}
                       <button
                         type="button"
@@ -355,10 +375,10 @@ export default function AdminEventsPage() {
                 </div>
               )}
               <label
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: uploading ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.6)', padding: '7px 14px', fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: uploading ? 'not-allowed' : 'crosshair' }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: uploading ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.6)', padding: '7px 14px', fontFamily: "var(--font-mono), monospace", fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: uploading ? 'not-allowed' : 'crosshair' }}
               >
                 <input type="file" multiple accept="image/*,video/*" onChange={handleFileInput} disabled={uploading} style={{ display: 'none' }} />
-                {uploading ? 'UPLOADING...' : '+ Upload Photos / Videos'}
+                {uploading ? uploadLabel : '+ Upload Photos / Videos'}
               </label>
             </div>
 
@@ -375,14 +395,14 @@ export default function AdminEventsPage() {
               <button
                 type="submit"
                 disabled={saving || uploading}
-                style={{ background: '#00ffcc', color: '#0a0a0a', border: 'none', padding: '8px 24px', fontFamily: "'Space Mono', monospace", fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: (saving || uploading) ? 'not-allowed' : 'crosshair', opacity: (saving || uploading) ? 0.6 : 1 }}
+                style={{ background: '#00ffcc', color: '#0a0a0a', border: 'none', padding: '8px 24px', fontFamily: "var(--font-mono), monospace", fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: (saving || uploading) ? 'not-allowed' : 'crosshair', opacity: (saving || uploading) ? 0.6 : 1 }}
               >
                 {saving ? 'SAVING...' : editingId !== null ? 'UPDATE' : 'CREATE'}
               </button>
               <button
                 type="button"
                 onClick={handleCancel}
-                style={{ background: 'transparent', color: 'rgba(255,255,255,0.5)', border: '1px solid rgba(255,255,255,0.15)', padding: '8px 24px', fontFamily: "'Space Mono', monospace", fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'crosshair' }}
+                style={{ background: 'transparent', color: 'rgba(255,255,255,0.5)', border: '1px solid rgba(255,255,255,0.15)', padding: '8px 24px', fontFamily: "var(--font-mono), monospace", fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'crosshair' }}
               >
                 CANCEL
               </button>
@@ -433,10 +453,10 @@ export default function AdminEventsPage() {
               {event.featured && <span style={{ fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#00ffcc' }} title="Featured">★</span>}
             </div>
             <div className="adm-actions">
-              <button onClick={() => handleEdit(event)} style={{ background: 'transparent', border: '1px solid rgba(0,255,204,0.3)', color: '#00ffcc', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>
+              <button onClick={() => handleEdit(event)} style={{ background: 'transparent', border: '1px solid rgba(0,255,204,0.3)', color: '#00ffcc', padding: '4px 10px', fontFamily: "var(--font-mono), monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>
                 Edit
               </button>
-              <button onClick={() => handleDelete(event.id)} style={{ background: 'transparent', border: '1px solid rgba(255,68,68,0.3)', color: '#ff4444', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>
+              <button onClick={() => handleDelete(event.id)} style={{ background: 'transparent', border: '1px solid rgba(255,68,68,0.3)', color: '#ff4444', padding: '4px 10px', fontFamily: "var(--font-mono), monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>
                 Del
               </button>
             </div>

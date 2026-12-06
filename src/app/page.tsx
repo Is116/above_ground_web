@@ -13,6 +13,7 @@ import PlatformEmbed from "@/components/PlatformEmbed";
 import WhatsTheWord from "@/components/WhatsTheWord";
 import EventsShowcase from "@/components/EventsShowcase";
 import { featuredEntries } from "@/lib/featured";
+import { useMediaQuery } from "@/lib/useInView";
 import type { Event, ShopItem, SquadMember, TraxxxItem } from "@/lib/db";
 
 const SOUNDCLOUD_PLAYLIST = "https://soundcloud.com/abovegroundbos/sets/aboveground-live-sets";
@@ -23,7 +24,7 @@ const DJScene      = dynamic(() => import("@/components/DJScene"),       { ssr: 
 const AGSymbol     = dynamic(() => import("@/components/AGSymbol"),      { ssr: false });
 
 const mono: React.CSSProperties = {
-  fontFamily: "'Space Mono', monospace",
+  fontFamily: "var(--font-mono), monospace",
   fontSize: 9,
   letterSpacing: "0.22em",
   textTransform: "uppercase",
@@ -36,6 +37,7 @@ export default function Home() {
   const [shop,   setShop]                 = useState<ShopItem[]>([]);
   const [selectaIdx, setSelectaIdx]       = useState(0);
   const [selectaVis, setSelectaVis]       = useState(true);
+  const isDesktop                         = useMediaQuery("(min-width: 769px)");
 
   useEffect(() => {
     fetch("/api/events").then(r => r.json()).then(setEvents);
@@ -65,11 +67,11 @@ export default function Home() {
 
   return (
     <main>
-      <ParticleField />
+      <ParticleField visibleWithId="hero" />
       <Nav />
 
       {/* ── FEATURED / WHAT'S THE WORD ── */}
-      <section style={{ position: "relative", zIndex: 10, minHeight: "100vh", overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "150px 20px 100px" }}>
+      <section id="hero" style={{ position: "relative", zIndex: 10, minHeight: "100vh", overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "150px 20px 100px" }}>
         <div style={{ position: "absolute", inset: 0, zIndex: 0 }}><DJScene /></div>
         <div style={{ position: "absolute", top: 64, left: 0, right: 0, zIndex: 2 }}><Marquee /></div>
 
@@ -88,15 +90,12 @@ export default function Home() {
 
       {/* ── LIVE AND DIRECT / WATCH ── */}
       <section id="live" style={{ position: "relative", zIndex: 10, background: "var(--mid-gray)", borderTop: "1px solid rgba(255,255,255,0.06)", overflow: "hidden" }}>
-        <div style={{ position: "absolute", inset: 0, zIndex: 0, display: "none", justifyContent: "center", alignItems: "center" }} className="mobile-arrow-bg">
-          <div style={{ height: "280px", width: "280px", opacity: 0.2 }}><AGSymbol /></div>
-        </div>
         <div className="twitch-bar" style={{ display: "flex", alignItems: "center", gap: 40, position: "relative", zIndex: 1 }}>
           <div className="twitch-side-label">Live / Watch</div>
           <div style={{ flex: 1, padding: "40px 24px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, justifyContent: "center" }}>
               <div className="pulse-dot" style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--accent-magenta)" }} />
-              <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(22px, 5vw, 32px)", letterSpacing: "0.08em" }}>
+              <h3 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(22px, 5vw, 32px)", letterSpacing: "0.08em" }}>
                 Live and Direct
               </h3>
             </div>
@@ -104,9 +103,12 @@ export default function Home() {
               <TwitchEmbed autoplay={false} />
             </div>
           </div>
-          <div style={{ width: "280px", height: "280px", flexShrink: 0, overflow: "hidden" }} className="desktop-arrow">
-            <AGSymbol />
-          </div>
+          {/* Hidden on phones by CSS; only mounted on desktop so phones don't run a hidden 3D scene. */}
+          {isDesktop && (
+            <div style={{ width: "280px", height: "280px", flexShrink: 0, overflow: "hidden" }} className="desktop-arrow">
+              <AGSymbol />
+            </div>
+          )}
         </div>
       </section>
 
@@ -146,13 +148,13 @@ export default function Home() {
                   width: 88, height: 88, borderRadius: "50%",
                   background: "rgba(0,255,204,0.07)", border: "1px solid rgba(0,255,204,0.2)",
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, color: "var(--accent-cyan)",
+                  fontFamily: "var(--font-bebas), sans-serif", fontSize: 32, color: "var(--accent-cyan)",
                 }}>
                   {curSelecta.initials}
                 </div>
 
                 <div>
-                  <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(26px, 5vw, 36px)", letterSpacing: "0.05em", lineHeight: 1.1 }}>
+                  <div style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(26px, 5vw, 36px)", letterSpacing: "0.05em", lineHeight: 1.1 }}>
                     {curSelecta.name}
                   </div>
                   <div style={{ ...mono, color: "var(--gray)", marginTop: 6 }}>{curSelecta.role}</div>
@@ -233,7 +235,7 @@ export default function Home() {
               onMouseLeave={e => (e.currentTarget.style.background = "var(--dark-gray)")}
             >
               <div style={{ fontSize: 40, marginBottom: 14, filter: "grayscale(1)" }}>{item.icon}</div>
-              <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, letterSpacing: "0.1em", marginBottom: 6 }}>{item.label}</div>
+              <div style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 22, letterSpacing: "0.1em", marginBottom: 6 }}>{item.label}</div>
               <div style={{ ...mono, color: "var(--accent-cyan)", marginBottom: 8 }}>{item.price}</div>
               <div style={{ ...mono, color: "rgba(255,255,255,0.2)", fontSize: 8 }}>Coming Soon</div>
             </div>

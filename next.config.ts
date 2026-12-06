@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { IMAGE_HOSTS } from "./src/lib/imageHosts";
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
@@ -12,7 +13,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
-    unoptimized: true,
+    // Resize + convert (WebP) images on the fly instead of shipping multi-MB originals.
+    remotePatterns: IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname })),
+    qualities: [50, 75],
+    // Uploaded images never change in place (every upload gets a new URL), so cache resized copies for 31 days.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
   },
   async headers() {
     return [

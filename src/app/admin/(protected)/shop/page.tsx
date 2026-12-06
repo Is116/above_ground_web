@@ -16,7 +16,7 @@ const inputStyle: React.CSSProperties = {
   border: '1px solid rgba(255,255,255,0.15)',
   color: '#fff',
   padding: '8px 12px',
-  fontFamily: "'Space Mono', monospace",
+  fontFamily: "var(--font-mono), monospace",
   fontSize: 12,
   width: '100%',
   outline: 'none',
@@ -27,7 +27,7 @@ const smallBtnStyle: React.CSSProperties = {
   border: '1px solid rgba(255,255,255,0.15)',
   color: 'rgba(255,255,255,0.5)',
   padding: '3px 8px',
-  fontFamily: "'Space Mono', monospace",
+  fontFamily: "var(--font-mono), monospace",
   fontSize: 9,
   cursor: 'crosshair',
 };
@@ -145,7 +145,7 @@ export default function AdminShopPage() {
         <div>
           <h1
             style={{
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "var(--font-bebas), sans-serif",
               fontSize: 36,
               letterSpacing: '0.06em',
               color: '#fff',
@@ -174,7 +174,7 @@ export default function AdminShopPage() {
               color: '#0a0a0a',
               border: 'none',
               padding: '8px 20px',
-              fontFamily: "'Space Mono', monospace",
+              fontFamily: "var(--font-mono), monospace",
               fontSize: 11,
               fontWeight: 700,
               letterSpacing: '0.1em',
@@ -198,7 +198,7 @@ export default function AdminShopPage() {
         >
           <div
             style={{
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "var(--font-bebas), sans-serif",
               fontSize: 20,
               letterSpacing: '0.06em',
               color: '#00ffcc',
@@ -249,7 +249,7 @@ export default function AdminShopPage() {
                   color: '#0a0a0a',
                   border: 'none',
                   padding: '8px 24px',
-                  fontFamily: "'Space Mono', monospace",
+                  fontFamily: "var(--font-mono), monospace",
                   fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: '0.1em',
@@ -268,7 +268,7 @@ export default function AdminShopPage() {
                   color: 'rgba(255,255,255,0.5)',
                   border: '1px solid rgba(255,255,255,0.15)',
                   padding: '8px 24px',
-                  fontFamily: "'Space Mono', monospace",
+                  fontFamily: "var(--font-mono), monospace",
                   fontSize: 11,
                   letterSpacing: '0.1em',
                   textTransform: 'uppercase',
@@ -314,7 +314,7 @@ export default function AdminShopPage() {
             <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)' }}>{idx + 1}</div>
             <div style={{ fontSize: 20, color: '#ffe600' }}>{item.icon}</div>
             <div className="adm-title adm-clip" title={item.label}>{item.label}</div>
-            <div className="adm-push" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 16, color: '#00ffcc', letterSpacing: '0.05em' }}>
+            <div className="adm-push" style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 16, color: '#00ffcc', letterSpacing: '0.05em' }}>
               {item.price}
             </div>
             <div className="adm-order">
@@ -324,13 +324,13 @@ export default function AdminShopPage() {
             <div className="adm-actions">
               <button
                 onClick={() => handleEdit(item)}
-                style={{ background: 'transparent', border: '1px solid rgba(0,255,204,0.3)', color: '#00ffcc', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}
+                style={{ background: 'transparent', border: '1px solid rgba(0,255,204,0.3)', color: '#00ffcc', padding: '4px 10px', fontFamily: "var(--font-mono), monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}
               >
                 Edit
               </button>
               <button
                 onClick={() => handleDelete(item.id)}
-                style={{ background: 'transparent', border: '1px solid rgba(255,68,68,0.3)', color: '#ff4444', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}
+                style={{ background: 'transparent', border: '1px solid rgba(255,68,68,0.3)', color: '#ff4444', padding: '4px 10px', fontFamily: "var(--font-mono), monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}
               >
                 Del
               </button>

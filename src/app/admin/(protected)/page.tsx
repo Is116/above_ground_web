@@ -73,7 +73,7 @@ export default function AdminDashboard() {
       <div style={{ marginBottom: 40 }}>
         <h1
           style={{
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "var(--font-bebas), sans-serif",
             fontSize: 40,
             letterSpacing: '0.06em',
             color: '#fff',
@@ -141,7 +141,7 @@ function DashboardCard({
       >
         <div
           style={{
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "var(--font-bebas), sans-serif",
             fontSize: 40,
             color: accent,
             lineHeight: 1,

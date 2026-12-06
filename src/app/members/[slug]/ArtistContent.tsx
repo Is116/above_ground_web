@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import Link from "next/link";
 import Image from "next/image";
 import type { SquadMember, Event } from "@/lib/db";
+import { canOptimize } from "@/lib/images";
 
 type GalleryItem = { url: string; isMain: boolean; visible: boolean };
 type TraxxItem = { url: string; type: string };
@@ -21,7 +22,7 @@ function parseMonth(m: string): string {
 function SectionLabel({ text, accent }: { text: string; accent?: boolean }) {
   return (
     <p style={{
-      fontFamily: "'Space Mono', monospace",
+      fontFamily: "var(--font-mono), monospace",
       fontSize: 9,
       color: accent ? "var(--accent-cyan)" : "var(--gray)",
       letterSpacing: "0.3em",
@@ -63,7 +64,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
     fontSize: 13,
     lineHeight: 1.85,
     color: "var(--off-white)",
-    fontFamily: "'Space Mono', monospace",
+    fontFamily: "var(--font-mono), monospace",
     fontWeight: 300,
   };
 
@@ -97,10 +98,10 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
           flexWrap: "wrap",
           gap: 12,
         }}>
-          <Link href="/about#squad" style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--gray)", letterSpacing: "0.2em", textTransform: "uppercase", textDecoration: "none" }}>
+          <Link href="/about#squad" style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "var(--gray)", letterSpacing: "0.2em", textTransform: "uppercase", textDecoration: "none" }}>
             ← Squad
           </Link>
-          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "rgba(255,255,255,0.2)", letterSpacing: "0.2em", textTransform: "uppercase" }}>
+          <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "rgba(255,255,255,0.2)", letterSpacing: "0.2em", textTransform: "uppercase" }}>
             Really Underground, Really Outside.&nbsp;&nbsp;est. 2021.
           </p>
         </div>
@@ -111,11 +112,11 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
           borderBottom: "1px solid rgba(255,255,255,0.06)",
           padding: "48px 40px 40px",
         }}>
-          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--accent-cyan)", letterSpacing: "0.3em", textTransform: "uppercase", marginBottom: 12 }}>
+          <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "var(--accent-cyan)", letterSpacing: "0.3em", textTransform: "uppercase", marginBottom: 12 }}>
             {member.role}
           </p>
           <h1 style={{
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "var(--font-bebas), sans-serif",
             fontSize: "clamp(56px, 10vw, 120px)",
             letterSpacing: "0.04em",
             lineHeight: 0.9,
@@ -126,7 +127,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
           </h1>
           {member.quote && (
             <blockquote style={{
-              fontFamily: "'Space Mono', monospace",
+              fontFamily: "var(--font-mono), monospace",
               fontSize: 13,
               color: "rgba(255,255,255,0.5)",
               fontStyle: "italic",
@@ -146,7 +147,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
 
           {/* Info Block — left */}
           <div style={{ padding: "48px 40px", borderRight: "1px solid rgba(255,255,255,0.06)" }}>
-            <h2 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 28, letterSpacing: "0.06em", color: "var(--white)", marginBottom: 32 }}>
+            <h2 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 28, letterSpacing: "0.06em", color: "var(--white)", marginBottom: 32 }}>
               The Low-Down:
             </h2>
 
@@ -184,7 +185,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
 
             {member.bpm && (
               <InfoRow label="Fave BPM">
-                <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 40, color: "var(--accent-cyan)", letterSpacing: "0.06em", lineHeight: 1 }}>
+                <p style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 40, color: "var(--accent-cyan)", letterSpacing: "0.06em", lineHeight: 1 }}>
                   {member.bpm} <span style={{ fontSize: 14, color: "var(--gray)", letterSpacing: "0.2em" }}>BPM</span>
                 </p>
               </InfoRow>
@@ -220,7 +221,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
                   rel="noopener noreferrer"
                   style={{
                     display: "inline-block",
-                    fontFamily: "'Space Mono', monospace",
+                    fontFamily: "var(--font-mono), monospace",
                     fontSize: 10,
                     letterSpacing: "0.15em",
                     textTransform: "uppercase",
@@ -248,6 +249,8 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
                 alt={member.name}
                 width={800}
                 height={640}
+                sizes="(max-width: 768px) 100vw, 50vw"
+                unoptimized={!canOptimize(mainPhoto.url)}
                 style={{ objectFit: "cover", objectPosition: "center top", width: "100%", height: "100%" }}
               />
             ) : (
@@ -257,12 +260,12 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
                   background: "rgba(0,255,204,0.06)",
                   border: "1px solid rgba(0,255,204,0.15)",
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  fontFamily: "'Bebas Neue', sans-serif", fontSize: 44, color: "var(--accent-cyan)",
+                  fontFamily: "var(--font-bebas), sans-serif", fontSize: 44, color: "var(--accent-cyan)",
                   margin: "0 auto 16px",
                 }}>
                   {member.initials}
                 </div>
-                <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "rgba(255,255,255,0.2)", letterSpacing: "0.2em", textTransform: "uppercase" }}>
+                <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "rgba(255,255,255,0.2)", letterSpacing: "0.2em", textTransform: "uppercase" }}>
                   Photo TBD
                 </p>
               </div>
@@ -273,7 +276,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
         {/* ── Featured Traxx ── */}
         {traxx.length > 0 && (
           <section style={{ background: "var(--black)", borderTop: "1px solid rgba(255,255,255,0.06)", padding: "56px 40px" }}>
-            <h2 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 28, letterSpacing: "0.06em", color: "var(--white)", marginBottom: 32 }}>
+            <h2 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 28, letterSpacing: "0.06em", color: "var(--white)", marginBottom: 32 }}>
               Featured Traxxx + Mixes
             </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
@@ -297,11 +300,11 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
                   onMouseEnter={(e) => { e.currentTarget.style.background = "var(--mid-gray)"; e.currentTarget.style.borderLeftColor = "var(--accent-cyan)"; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = "var(--dark-gray)"; e.currentTarget.style.borderLeftColor = "transparent"; }}
                 >
-                  <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, color: "rgba(255,255,255,0.2)", letterSpacing: "0.05em" }}>{String(i + 1).padStart(2, "0")}</span>
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: "var(--off-white)", letterSpacing: "0.1em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <span style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 20, color: "rgba(255,255,255,0.2)", letterSpacing: "0.05em" }}>{String(i + 1).padStart(2, "0")}</span>
+                  <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: 11, color: "var(--off-white)", letterSpacing: "0.1em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {t.url.replace(/^https?:\/\//, "")}
                   </span>
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--accent-cyan)", whiteSpace: "nowrap" }}>
+                  <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--accent-cyan)", whiteSpace: "nowrap" }}>
                     {t.type} ↗
                   </span>
                 </a>
@@ -313,7 +316,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
         {/* ── Gallery ── */}
         {visibleGallery.length > 0 && (
           <section style={{ background: "var(--dark-gray)", borderTop: "1px solid rgba(255,255,255,0.06)", padding: "56px 40px" }}>
-            <h2 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 28, letterSpacing: "0.06em", color: "var(--white)", marginBottom: 32 }}>
+            <h2 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 28, letterSpacing: "0.06em", color: "var(--white)", marginBottom: 32 }}>
               Gallery
             </h2>
 
@@ -329,7 +332,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
                       transition: "opacity 0.8s ease",
                     }}
                   >
-                    <Image src={photo.url} alt="" width={1440} height={630} style={{ objectFit: "cover", width: "100%", height: "100%" }} />
+                    <Image src={photo.url} alt="" width={1440} height={630} sizes="100vw" unoptimized={!canOptimize(photo.url)} style={{ objectFit: "cover", width: "100%", height: "100%" }} />
                   </div>
                 ))}
 
@@ -353,7 +356,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
         {/* ── Calendar ── */}
         {events.length > 0 && (
           <section style={{ background: "var(--black)", borderTop: "1px solid rgba(255,255,255,0.06)", padding: "56px 40px" }}>
-            <h2 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 28, letterSpacing: "0.06em", color: "var(--white)", marginBottom: 32 }}>
+            <h2 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 28, letterSpacing: "0.06em", color: "var(--white)", marginBottom: 32 }}>
               Catch Me Outside @:
             </h2>
             <div>
@@ -361,24 +364,24 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
                 <div key={ev.id} className="event-row" style={{ background: "var(--dark-gray)" }}>
                   {/* Date */}
                   <div style={{ textAlign: "center" }}>
-                    <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 28, letterSpacing: "0.05em", lineHeight: 1, color: "var(--white)" }}>{ev.day}</p>
-                    <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--gray)", marginTop: 2 }}>{parseMonth(ev.month)} {ev.year}</p>
+                    <p style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 28, letterSpacing: "0.05em", lineHeight: 1, color: "var(--white)" }}>{ev.day}</p>
+                    <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 8, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--gray)", marginTop: 2 }}>{parseMonth(ev.month)} {ev.year}</p>
                   </div>
                   {/* Badge */}
                   <div>
-                    <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: "0.15em", textTransform: "uppercase", color: ev.type === "upcoming" ? "var(--accent-cyan)" : "var(--gray)", border: `1px solid ${ev.type === "upcoming" ? "rgba(0,255,204,0.3)" : "rgba(255,255,255,0.15)"}`, padding: "3px 7px" }}>
+                    <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: 8, letterSpacing: "0.15em", textTransform: "uppercase", color: ev.type === "upcoming" ? "var(--accent-cyan)" : "var(--gray)", border: `1px solid ${ev.type === "upcoming" ? "rgba(0,255,204,0.3)" : "rgba(255,255,255,0.15)"}`, padding: "3px 7px" }}>
                       {ev.type}
                     </span>
                   </div>
                   {/* Body */}
                   <div className="event-row-body">
-                    <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 18, letterSpacing: "0.04em", color: "var(--white)" }}>{ev.title}</p>
-                    <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--gray)", letterSpacing: "0.1em" }}>{ev.venue} — {ev.city}</p>
+                    <p style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 18, letterSpacing: "0.04em", color: "var(--white)" }}>{ev.title}</p>
+                    <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "var(--gray)", letterSpacing: "0.1em" }}>{ev.venue} — {ev.city}</p>
                   </div>
                   {/* Arrow */}
                   {ev.slug && (
                     <div className="event-row-arrow">
-                      <Link href={`/events/${ev.slug}`} style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--gray)", textDecoration: "none", letterSpacing: "0.1em" }}>
+                      <Link href={`/events/${ev.slug}`} style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "var(--gray)", textDecoration: "none", letterSpacing: "0.1em" }}>
                         Info →
                       </Link>
                     </div>

@@ -3,6 +3,7 @@
 import { useRef, useMemo } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { useInView } from "@/lib/useInView";
 
 function SymbolMesh() {
   const groupRef = useRef<THREE.Group>(null!);
@@ -89,9 +90,13 @@ function Scene() {
 }
 
 export default function AGSymbol() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(wrapRef);
   return (
-    <div style={{ position: "relative", width: "100%", height: "450px" }}>
+    <div ref={wrapRef} style={{ position: "relative", width: "100%", height: "450px" }}>
       <Canvas
+        frameloop={inView ? "always" : "never"}
+        dpr={[1, 1.5]}
         camera={{ position: [0, 0, 5.5], fov: 45 }}
         gl={{ antialias: true, alpha: true, toneMappingExposure: 1.2 }}
         style={{ background: "transparent", width: "100%", height: "100%" }}

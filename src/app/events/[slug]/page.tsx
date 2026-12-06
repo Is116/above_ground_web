@@ -23,7 +23,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const gallery: string[] = event.gallery ? JSON.parse(event.gallery) : [];
 
   const mono: React.CSSProperties = {
-    fontFamily: "'Space Mono', monospace",
+    fontFamily: "var(--font-mono), monospace",
     letterSpacing: '0.15em',
     textTransform: 'uppercase' as const,
   };
@@ -67,7 +67,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <div style={{ ...mono, fontSize: 9, color: 'rgba(255,255,255,0.3)', marginBottom: 12 }}>
               {event.venue} · {event.city}
             </div>
-            <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(40px, 8vw, 80px)', letterSpacing: '0.04em', lineHeight: 1, marginBottom: 0 }}>
+            <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 'clamp(40px, 8vw, 80px)', letterSpacing: '0.04em', lineHeight: 1, marginBottom: 0 }}>
               {event.title}
             </h1>
           </div>
@@ -86,6 +86,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 height="300"
                 allow="autoplay"
                 src={soundcloudEmbedUrl(event.soundcloud)}
+                loading="lazy"
                 style={{ border: 'none', display: 'block' }}
               />
             </div>

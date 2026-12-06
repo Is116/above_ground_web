@@ -16,7 +16,7 @@ export default function RadioPage() {
         <section className="section-pad" style={{ background: "var(--black)", position: "relative", zIndex: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20, justifyContent: "center" }}>
             <div className="pulse-dot" style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--accent-magenta)" }} />
-            <h2 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(28px, 6vw, 40px)", letterSpacing: "0.08em" }}>AboveGround Live</h2>
+            <h2 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(28px, 6vw, 40px)", letterSpacing: "0.08em" }}>AboveGround Live</h2>
           </div>
           <div style={{ maxWidth: 960, margin: "0 auto" }}>
             <TwitchEmbed />

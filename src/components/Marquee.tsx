@@ -41,7 +41,7 @@ export default function Marquee() {
           <span
             key={i}
             style={{
-              fontFamily: "'Space Mono', monospace",
+              fontFamily: "var(--font-mono), monospace",
               fontSize: 9,
               letterSpacing: "0.3em",
               textTransform: "uppercase",

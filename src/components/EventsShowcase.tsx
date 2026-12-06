@@ -1,18 +1,19 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Event } from "@/lib/db";
 import { eventDate, isUpcoming } from "@/lib/eventDate";
+import { canOptimize, isVideo, optimizedSrc } from "@/lib/images";
 
 const AGSymbol = dynamic(() => import("@/components/AGSymbol"), { ssr: false });
 
 const DAY_ABBR = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-const VIDEO_RE = /\.(mp4|webm|mov)$/i;
 
 const mono: React.CSSProperties = {
-  fontFamily: "'Space Mono', monospace",
+  fontFamily: "var(--font-mono), monospace",
   fontSize: 9,
   letterSpacing: "0.22em",
   textTransform: "uppercase",
@@ -25,7 +26,7 @@ type Slide =
 
 function galleryImages(ev: Event): string[] {
   const gallery: string[] = ev.gallery ? JSON.parse(ev.gallery) : [];
-  return gallery.filter(url => !VIDEO_RE.test(url));
+  return gallery.filter(url => !isVideo(url));
 }
 
 /**
@@ -93,7 +94,7 @@ function EventSlide({ ev, past }: { ev: Event; past: boolean }) {
       : ev.slug && <Link href={`/events/${ev.slug}`} className="evs-btn">Details</Link>;
 
   const title = (
-    <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(30px, 5vw, 48px)", letterSpacing: "0.04em", lineHeight: 1, color: "var(--white)" }}>
+    <span style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(30px, 5vw, 48px)", letterSpacing: "0.04em", lineHeight: 1, color: "var(--white)" }}>
       {ev.title}
     </span>
   );
@@ -106,13 +107,19 @@ function EventSlide({ ev, past }: { ev: Event; past: boolean }) {
       <div className="evs-body">
         <div className="evs-date" aria-label={d.toDateString()}>
           <span style={{ ...mono, fontSize: 11, color: "var(--gray)" }}>{dateLines[0]}</span>
-          <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 28, letterSpacing: "0.08em", lineHeight: 1 }}>{dateLines[1]}</span>
-          <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 56, lineHeight: 0.9, color: past ? "var(--white)" : "var(--accent-cyan)" }}>{dateLines[2]}</span>
+          <span style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 28, letterSpacing: "0.08em", lineHeight: 1 }}>{dateLines[1]}</span>
+          <span style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 56, lineHeight: 0.9, color: past ? "var(--white)" : "var(--accent-cyan)" }}>{dateLines[2]}</span>
         </div>
         <div className="evs-poster-col">
           <div className="evs-poster">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={poster ?? "/logos/logo-nobg.png"} alt="" style={{ objectFit: poster ? "cover" : "contain", padding: poster ? 0 : 16 }} />
+            <Image
+              src={poster ?? "/logos/logo-nobg.png"}
+              alt=""
+              fill
+              sizes="160px"
+              unoptimized={!canOptimize(poster ?? "/logos/logo-nobg.png")}
+              style={{ objectFit: poster ? "cover" : "contain", padding: poster ? 0 : 16 }}
+            />
           </div>
           {action}
         </div>
@@ -136,8 +143,10 @@ function PastBackdrop({ images }: { images: string[] }) {
 
   return (
     <div className="evs-backdrop" aria-hidden>
-      {images.map((url, n) => (
-        <div key={url} style={{ backgroundImage: `url("${url}")`, opacity: n === i ? 0.3 : 0 }} />
+      {/* Only the previous (fading out), current and next photos are mounted, so the browser doesn't download
+          the whole gallery up front; at 30% opacity a 1200px, quality-50 copy looks the same as the original. */}
+      {images.map((url, n) => [i, (i + 1) % images.length, (i - 1 + images.length) % images.length].includes(n) && (
+        <div key={url} style={{ backgroundImage: `url("${optimizedSrc(url, 1200, 50)}")`, opacity: n === i ? 0.3 : 0 }} />
       ))}
     </div>
   );

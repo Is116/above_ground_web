@@ -30,6 +30,7 @@ export default function PlatformEmbed({
       <iframe
         title={PLATFORM_LABEL[platform]}
         src={src}
+        loading="lazy"
         width="100%"
         height={height}
         allow="autoplay"
@@ -60,7 +61,7 @@ export default function PlatformEmbed({
       }}
     >
       <span style={{ fontSize: 28, filter: "grayscale(1)" }}>{PLATFORM_ICON[platform]}</span>
-      <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: "0.15em", textTransform: "uppercase" }}>
+      <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: 10, letterSpacing: "0.15em", textTransform: "uppercase" }}>
         Listen on {PLATFORM_LABEL[platform]} →
       </span>
     </a>

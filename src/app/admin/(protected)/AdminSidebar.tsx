@@ -28,7 +28,7 @@ export default function AdminSidebar() {
       <div className="admin-sidebar-head">
         <div
           style={{
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "var(--font-bebas), sans-serif",
             fontSize: 26,
             letterSpacing: '0.08em',
             color: '#00ffcc',
@@ -100,7 +100,7 @@ export default function AdminSidebar() {
             background: 'transparent',
             border: '1px solid rgba(255,68,68,0.4)',
             color: '#ff4444',
-            fontFamily: "'Space Mono', monospace",
+            fontFamily: "var(--font-mono), monospace",
             cursor: 'crosshair',
             textAlign: 'left',
             transition: 'all 0.15s',

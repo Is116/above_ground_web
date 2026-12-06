@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 const STORAGE_KEY = "ag_signed_up";
 
 const mono: React.CSSProperties = {
-  fontFamily: "'Space Mono', monospace",
+  fontFamily: "var(--font-mono), monospace",
   letterSpacing: "0.2em",
   textTransform: "uppercase" as const,
 };
@@ -56,7 +56,7 @@ export default function LandingPage() {
 
       {/* ── Branding ── */}
       <div style={{ textAlign: "center", marginBottom: 64 }}>
-        <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(52px, 12vw, 96px)", letterSpacing: "0.05em", lineHeight: 1 }}>
+        <div style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(52px, 12vw, 96px)", letterSpacing: "0.05em", lineHeight: 1 }}>
           AboveGround
         </div>
         <p style={{ ...mono, fontSize: 8, color: "rgba(255,255,255,0.28)", marginTop: 10 }}>
@@ -71,7 +71,7 @@ export default function LandingPage() {
         {!confirmed ? (
           <div>
             <h2 style={{
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "var(--font-bebas), sans-serif",
               fontSize: "clamp(42px, 9vw, 68px)",
               letterSpacing: "0.04em", lineHeight: 1,
               color: "var(--accent-cyan)", marginBottom: 16,
@@ -95,7 +95,7 @@ export default function LandingPage() {
                   flex: "1 1 180px", minWidth: 0,
                   background: "rgba(255,255,255,0.05)",
                   border: "1px solid rgba(255,255,255,0.12)", borderRight: "none",
-                  color: "#fff", fontFamily: "'Space Mono', monospace",
+                  color: "#fff", fontFamily: "var(--font-mono), monospace",
                   fontSize: 12, padding: "14px 18px", outline: "none", letterSpacing: "0.05em",
                 }}
                 onFocus={e => (e.currentTarget.style.borderColor = "rgba(0,255,204,0.55)")}
@@ -128,7 +128,7 @@ export default function LandingPage() {
           <div style={{ padding: "8px 0 4px" }}>
             <div style={{ fontSize: 36, marginBottom: 16 }}>🎉</div>
             <p style={{
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "var(--font-bebas), sans-serif",
               fontSize: "clamp(32px, 7vw, 52px)",
               letterSpacing: "0.04em", color: "var(--accent-cyan)", marginBottom: 12,
             }}>

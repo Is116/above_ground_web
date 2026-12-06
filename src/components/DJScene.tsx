@@ -3,6 +3,7 @@
 import { useRef, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { useInView } from "@/lib/useInView";
 
 /* ─── Floating particles ─────────────────────────────────── */
 /* Ambient backdrop placeholder for the hero section — the laser rig that */
@@ -48,9 +49,13 @@ function Particles({ count = 280 }: { count?: number }) {
 /* ─── Export ─────────────────────────────────────────────── */
 
 export default function DJScene() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(wrapRef);
   return (
-    <div style={{ position: "absolute", inset: 0 }}>
+    <div ref={wrapRef} style={{ position: "absolute", inset: 0 }}>
       <Canvas
+        frameloop={inView ? "always" : "never"}
+        dpr={[1, 1.5]}
         camera={{ position: [0, 0, 9], fov: 65 }}
         gl={{ antialias: true, alpha: true }}
         style={{ background: "transparent", width: "100%", height: "100%" }}

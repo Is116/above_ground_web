@@ -40,7 +40,7 @@ export default function Footer() {
             <Link
               href={s.href}
               style={{
-                fontFamily: "'Space Mono', monospace",
+                fontFamily: "var(--font-mono), monospace",
                 fontSize: 9,
                 letterSpacing: "0.22em",
                 textTransform: "uppercase",
@@ -59,7 +59,7 @@ export default function Footer() {
 
       <span
         style={{
-          fontFamily: "'Space Mono', monospace",
+          fontFamily: "var(--font-mono), monospace",
           fontSize: 9,
           letterSpacing: "0.18em",
           color: "rgba(255,255,255,0.15)",

@@ -3,7 +3,11 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-export default function ParticleField() {
+/**
+ * Fixed full-screen particle backdrop. Pass `visibleWithId` (the id of the section it shows through) to
+ * stop animating while that section is offscreen, since opaque sections cover the canvas anyway.
+ */
+export default function ParticleField({ visibleWithId }: { visibleWithId?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -76,9 +80,11 @@ export default function ParticleField() {
     document.addEventListener("mousemove", onMouse);
 
     let t = 0;
-    let rafId: number;
+    let rafId = 0;
+    let running = false;
 
     function animate() {
+      if (!running) return;
       rafId = requestAnimationFrame(animate);
       t += 0.0007;
       points.rotation.y = t * 0.25 + mouse.x * 0.35;
@@ -86,7 +92,15 @@ export default function ParticleField() {
       grid.rotation.y = t * 0.08;
       renderer.render(scene, camera);
     }
-    animate();
+    const start = () => { if (!running) { running = true; animate(); } };
+    const stop = () => { running = false; cancelAnimationFrame(rafId); };
+
+    const visibleWith = visibleWithId ? document.getElementById(visibleWithId) : null;
+    const io = visibleWith
+      ? new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()))
+      : null;
+    if (io && visibleWith) io.observe(visibleWith);
+    else start();
 
     const onResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -96,12 +110,13 @@ export default function ParticleField() {
     window.addEventListener("resize", onResize);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stop();
+      io?.disconnect();
       document.removeEventListener("mousemove", onMouse);
       window.removeEventListener("resize", onResize);
       renderer.dispose();
     };
-  }, []);
+  }, [visibleWithId]);
 
   return (
     <canvas

@@ -29,7 +29,7 @@ const inputStyle: React.CSSProperties = {
   border: '1px solid rgba(255,255,255,0.15)',
   color: '#fff',
   padding: '8px 12px',
-  fontFamily: "'Space Mono', monospace",
+  fontFamily: "var(--font-mono), monospace",
   fontSize: 12,
   width: '100%',
   outline: 'none',
@@ -135,7 +135,7 @@ export default function AdminTraxxxPage() {
     <div>
       <div className="admin-page-head">
         <div>
-          <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
+          <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
             TRAXXX
           </h1>
           <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
@@ -143,7 +143,7 @@ export default function AdminTraxxxPage() {
           </p>
         </div>
         {!showForm && (
-          <button onClick={handleAdd} style={{ background: '#00ffcc', color: '#0a0a0a', border: 'none', padding: '8px 20px', fontFamily: "'Space Mono', monospace", fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'crosshair' }}>
+          <button onClick={handleAdd} style={{ background: '#00ffcc', color: '#0a0a0a', border: 'none', padding: '8px 20px', fontFamily: "var(--font-mono), monospace", fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'crosshair' }}>
             + Add Item
           </button>
         )}
@@ -151,7 +151,7 @@ export default function AdminTraxxxPage() {
 
       {showForm && (
         <div style={{ background: '#111', border: '1px solid rgba(0,255,204,0.2)', padding: 28, marginBottom: 32 }}>
-          <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, letterSpacing: '0.06em', color: '#00ffcc', marginBottom: 20 }}>
+          <div style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 20, letterSpacing: '0.06em', color: '#00ffcc', marginBottom: 20 }}>
             {editingId !== null ? 'EDIT ITEM' : 'ADD ITEM'}
           </div>
           <form onSubmit={handleSubmit}>
@@ -233,10 +233,10 @@ export default function AdminTraxxxPage() {
             </div>
 
             <div style={{ display: 'flex', gap: 12 }}>
-              <button type="submit" disabled={saving} style={{ background: '#00ffcc', color: '#0a0a0a', border: 'none', padding: '8px 24px', fontFamily: "'Space Mono', monospace", fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: saving ? 'not-allowed' : 'crosshair', opacity: saving ? 0.6 : 1 }}>
+              <button type="submit" disabled={saving} style={{ background: '#00ffcc', color: '#0a0a0a', border: 'none', padding: '8px 24px', fontFamily: "var(--font-mono), monospace", fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: saving ? 'not-allowed' : 'crosshair', opacity: saving ? 0.6 : 1 }}>
                 {saving ? 'SAVING...' : editingId !== null ? 'UPDATE' : 'CREATE'}
               </button>
-              <button type="button" onClick={handleCancel} style={{ background: 'transparent', color: 'rgba(255,255,255,0.5)', border: '1px solid rgba(255,255,255,0.15)', padding: '8px 24px', fontFamily: "'Space Mono', monospace", fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'crosshair' }}>
+              <button type="button" onClick={handleCancel} style={{ background: 'transparent', color: 'rgba(255,255,255,0.5)', border: '1px solid rgba(255,255,255,0.15)', padding: '8px 24px', fontFamily: "var(--font-mono), monospace", fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'crosshair' }}>
                 CANCEL
               </button>
             </div>
@@ -268,8 +268,8 @@ export default function AdminTraxxxPage() {
             <div className="adm-md-hide" style={{ fontSize: 10, color: 'rgba(255,255,255,0.45)', textTransform: 'capitalize' }}>{item.platform}</div>
             <div className="adm-push">{item.featured && <span style={{ color: '#00ffcc' }} title="Featured">★</span>}</div>
             <div className="adm-actions">
-              <button onClick={() => handleEdit(item)} style={{ background: 'transparent', border: '1px solid rgba(0,255,204,0.3)', color: '#00ffcc', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>Edit</button>
-              <button onClick={() => handleDelete(item.id)} style={{ background: 'transparent', border: '1px solid rgba(255,68,68,0.3)', color: '#ff4444', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>Del</button>
+              <button onClick={() => handleEdit(item)} style={{ background: 'transparent', border: '1px solid rgba(0,255,204,0.3)', color: '#00ffcc', padding: '4px 10px', fontFamily: "var(--font-mono), monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>Edit</button>
+              <button onClick={() => handleDelete(item.id)} style={{ background: 'transparent', border: '1px solid rgba(255,68,68,0.3)', color: '#ff4444', padding: '4px 10px', fontFamily: "var(--font-mono), monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>Del</button>
             </div>
           </div>
         ))}

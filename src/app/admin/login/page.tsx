@@ -46,7 +46,7 @@ export default function AdminLoginPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontFamily: "'Space Mono', monospace",
+        fontFamily: "var(--font-mono), monospace",
       }}
     >
       <div
@@ -60,7 +60,7 @@ export default function AdminLoginPage() {
       >
         <div
           style={{
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "var(--font-bebas), sans-serif",
             fontSize: 32,
             letterSpacing: '0.08em',
             color: '#00ffcc',
@@ -107,7 +107,7 @@ export default function AdminLoginPage() {
               border: '1px solid rgba(255,255,255,0.15)',
               color: '#fff',
               padding: '10px 12px',
-              fontFamily: "'Space Mono', monospace",
+              fontFamily: "var(--font-mono), monospace",
               fontSize: 13,
               marginBottom: 16,
               outline: 'none',
@@ -136,7 +136,7 @@ export default function AdminLoginPage() {
               color: '#0a0a0a',
               border: 'none',
               padding: '10px 0',
-              fontFamily: "'Space Mono', monospace",
+              fontFamily: "var(--font-mono), monospace",
               fontSize: 12,
               fontWeight: 700,
               letterSpacing: '0.1em',
