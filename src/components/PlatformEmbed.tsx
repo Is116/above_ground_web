@@ -1,6 +1,7 @@
 "use client";
 
 import { getEmbedSrc, type EmbedPlatform } from "@/lib/embeds";
+import { mono } from "@/lib/typography";
 
 const PLATFORM_LABEL: Record<EmbedPlatform, string> = {
   soundcloud: "SoundCloud",
@@ -61,7 +62,7 @@ export default function PlatformEmbed({
       }}
     >
       <span style={{ fontSize: 28, filter: "grayscale(1)" }}>{PLATFORM_ICON[platform]}</span>
-      <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: 10, letterSpacing: "0.15em", textTransform: "uppercase" }}>
+      <span style={mono}>
         Listen on {PLATFORM_LABEL[platform]} →
       </span>
     </a>

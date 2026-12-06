@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import SectionHeader from "@/components/SectionHeader";
 import Link from "next/link";
 import type { SquadMember } from "@/lib/db";
+import { mono, sectionIntroStyle, cardTitleStyle, bodyTextStyle } from "@/lib/typography";
 
 export default function AboutPage() {
   const [members, setMembers] = useState<SquadMember[]>([]);
@@ -26,7 +27,7 @@ export default function AboutPage() {
           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10,
         }}>
           <span style={{ fontSize: 36, filter: "grayscale(1)", opacity: 0.4 }}>◎</span>
-          <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "rgba(255,255,255,0.2)", letterSpacing: "0.2em", textTransform: "uppercase" }}>
+          <p style={{ ...mono, color: "rgba(255,255,255,0.2)" }}>
             Group Photo — Coming Soon
           </p>
         </div>
@@ -34,7 +35,7 @@ export default function AboutPage() {
         {/* ── Bio text ── */}
         <section className="section-pad" style={{ background: "var(--black)", position: "relative", zIndex: 10 }}>
           <SectionHeader num="01" title="About" sub="AboveGround (est. 2021)" />
-          <div style={{ maxWidth: 680, fontSize: 14, lineHeight: 1.9, color: "var(--off-white)" }}>
+          <div style={{ ...bodyTextStyle, maxWidth: 680, color: "var(--off-white)" }}>
             <p style={{ marginBottom: 20 }}>
               The AboveGround collective is a group of producers, DJs, vocalists, and visual artists that came together over a common love for big tunes, late nights, and the undeniable power of the dancefloor. Initially, we started throwing renegade outdoor parties as a way to create togetherness in a post-COVID Boston that we found lacking.
             </p>
@@ -51,7 +52,7 @@ export default function AboutPage() {
         <section id="squad" style={{ position: "relative", zIndex: 10, background: "var(--black)", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
           <div className="section-pad-top">
             <SectionHeader num="02" title="The Squad" sub="AboveGround" />
-            <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 11, color: "var(--gray)", letterSpacing: "0.08em", lineHeight: 1.8, maxWidth: 520 }}>
+            <p style={{ ...sectionIntroStyle, maxWidth: 520 }}>
               Six artists. One collective. Chicago underground, est. 2021.
             </p>
           </div>
@@ -62,7 +63,10 @@ export default function AboutPage() {
                 key={m.slug}
                 href={`/members/${m.slug}`}
                 style={{
-                  display: "block",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  textAlign: "center",
                   background: "var(--black)",
                   padding: "36px 28px",
                   textDecoration: "none",
@@ -82,9 +86,9 @@ export default function AboutPage() {
                 }}>
                   {m.initials}
                 </div>
-                <div style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(20px, 4vw, 28px)", letterSpacing: "0.05em", marginBottom: 5 }}>{m.name}</div>
-                <div style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "var(--gray)", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 14 }}>{m.role}</div>
-                <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "var(--accent-cyan)", letterSpacing: "0.15em", textTransform: "uppercase" }}>View Page →</span>
+                <div style={{ ...cardTitleStyle, marginBottom: 5 }}>{m.name}</div>
+                <div style={{ ...mono, color: "var(--gray)", marginBottom: 14 }}>{m.role}</div>
+                <span style={{ ...mono, color: "var(--accent-cyan)" }}>View Page →</span>
               </Link>
             ))}
           </div>

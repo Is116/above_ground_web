@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { mono, ctaButtonStyle } from "@/lib/typography";
 
 const links = [
   { label: "About",   href: "/about"       },
@@ -29,13 +30,6 @@ export default function Nav() {
     window.addEventListener("resize", close);
     return () => window.removeEventListener("resize", close);
   }, []);
-
-  const monoSm: React.CSSProperties = {
-    fontFamily: "var(--font-mono), monospace",
-    fontSize: 10,
-    letterSpacing: "0.18em",
-    textTransform: "uppercase",
-  };
 
   return (
     <>
@@ -72,7 +66,7 @@ export default function Nav() {
             <li key={l.href}>
               <Link
                 href={l.href}
-                style={{ ...monoSm, color: "var(--gray)", textDecoration: "none", transition: "color 0.2s" }}
+                style={{ ...mono, color: "var(--gray)", textDecoration: "none", transition: "color 0.2s" }}
                 onMouseEnter={e => (e.currentTarget.style.color = "var(--white)")}
                 onMouseLeave={e => (e.currentTarget.style.color = "var(--gray)")}
               >
@@ -87,12 +81,11 @@ export default function Nav() {
           className="nav-cta-desktop"
           onClick={() => { document.getElementById("mailing")?.scrollIntoView({ behavior: "smooth" }); }}
           style={{
-            ...monoSm,
+            ...ctaButtonStyle,
             color: "var(--black)",
             background: "var(--accent-cyan)",
             border: "none",
             padding: "8px 16px",
-            fontWeight: 700,
             transition: "background 0.2s",
           }}
           onMouseEnter={e => (e.currentTarget.style.background = "var(--white)")}
@@ -138,16 +131,12 @@ export default function Nav() {
             setTimeout(() => document.getElementById("mailing")?.scrollIntoView({ behavior: "smooth" }), 100);
           }}
           style={{
+            ...ctaButtonStyle,
             marginTop: 8,
-            fontFamily: "var(--font-mono), monospace",
-            fontSize: 10,
-            letterSpacing: "0.2em",
-            textTransform: "uppercase",
             color: "var(--black)",
             background: "var(--accent-cyan)",
             border: "none",
             padding: "12px 24px",
-            fontWeight: 700,
             alignSelf: "flex-start",
           }}
         >

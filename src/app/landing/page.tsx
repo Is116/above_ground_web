@@ -2,14 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { mono, bodyTextStyle } from "@/lib/typography";
 
 const STORAGE_KEY = "ag_signed_up";
-
-const mono: React.CSSProperties = {
-  fontFamily: "var(--font-mono), monospace",
-  letterSpacing: "0.2em",
-  textTransform: "uppercase" as const,
-};
 
 export default function LandingPage() {
   const router = useRouter();
@@ -78,7 +73,7 @@ export default function LandingPage() {
             }}>
               Get Involved!
             </h2>
-            <p style={{ fontSize: 14, lineHeight: 1.85, color: "rgba(255,255,255,0.5)", marginBottom: 36 }}>
+            <p style={{ ...bodyTextStyle, color: "rgba(255,255,255,0.5)", marginBottom: 36 }}>
               Y&apos;all know we&apos;re only gonna hit you with the important stuff — new drops,
               upcoming events, and all the latest from the AG family.
             </p>
@@ -134,7 +129,7 @@ export default function LandingPage() {
             }}>
               You&apos;re In!
             </p>
-            <p style={{ fontSize: 14, color: "rgba(255,255,255,0.5)", lineHeight: 1.8 }}>
+            <p style={{ ...bodyTextStyle, color: "rgba(255,255,255,0.5)" }}>
               Check your email for a little somethin&apos; 😉
             </p>
           </div>

@@ -7,6 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { SquadMember, Event } from "@/lib/db";
 import { canOptimize } from "@/lib/images";
+import { mono, sectionEyebrowStyle, ctaButtonStyle } from "@/lib/typography";
 
 type GalleryItem = { url: string; isMain: boolean; visible: boolean };
 type TraxxItem = { url: string; type: string };
@@ -21,14 +22,7 @@ function parseMonth(m: string): string {
 
 function SectionLabel({ text, accent }: { text: string; accent?: boolean }) {
   return (
-    <p style={{
-      fontFamily: "var(--font-mono), monospace",
-      fontSize: 9,
-      color: accent ? "var(--accent-cyan)" : "var(--gray)",
-      letterSpacing: "0.3em",
-      textTransform: "uppercase",
-      marginBottom: 14,
-    }}>
+    <p style={{ ...sectionEyebrowStyle, color: accent ? "var(--accent-cyan)" : "var(--gray)", marginBottom: 14 }}>
       // {text}
     </p>
   );
@@ -62,7 +56,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
 
   const bodyText: React.CSSProperties = {
     fontSize: 13,
-    lineHeight: 1.85,
+    lineHeight: 1.8,
     color: "var(--off-white)",
     fontFamily: "var(--font-mono), monospace",
     fontWeight: 300,
@@ -98,10 +92,10 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
           flexWrap: "wrap",
           gap: 12,
         }}>
-          <Link href="/about#squad" style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "var(--gray)", letterSpacing: "0.2em", textTransform: "uppercase", textDecoration: "none" }}>
+          <Link href="/about#squad" style={{ ...mono, color: "var(--gray)", textDecoration: "none" }}>
             ← Squad
           </Link>
-          <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "rgba(255,255,255,0.2)", letterSpacing: "0.2em", textTransform: "uppercase" }}>
+          <p style={{ ...mono, color: "rgba(255,255,255,0.2)" }}>
             Really Underground, Really Outside.&nbsp;&nbsp;est. 2021.
           </p>
         </div>
@@ -112,7 +106,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
           borderBottom: "1px solid rgba(255,255,255,0.06)",
           padding: "48px 40px 40px",
         }}>
-          <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "var(--accent-cyan)", letterSpacing: "0.3em", textTransform: "uppercase", marginBottom: 12 }}>
+          <p style={{ ...sectionEyebrowStyle, color: "var(--accent-cyan)", marginBottom: 12 }}>
             {member.role}
           </p>
           <h1 style={{
@@ -221,15 +215,11 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
                   rel="noopener noreferrer"
                   style={{
                     display: "inline-block",
-                    fontFamily: "var(--font-mono), monospace",
-                    fontSize: 10,
-                    letterSpacing: "0.15em",
-                    textTransform: "uppercase",
+                    ...ctaButtonStyle,
                     color: "var(--black)",
                     background: "var(--accent-cyan)",
                     padding: "8px 18px",
                     textDecoration: "none",
-                    fontWeight: 700,
                     transition: "background 0.2s",
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.background = "var(--white)")}
@@ -265,7 +255,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
                 }}>
                   {member.initials}
                 </div>
-                <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "rgba(255,255,255,0.2)", letterSpacing: "0.2em", textTransform: "uppercase" }}>
+                <p style={{ ...mono, color: "rgba(255,255,255,0.2)" }}>
                   Photo TBD
                 </p>
               </div>
@@ -304,7 +294,7 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
                   <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: 11, color: "var(--off-white)", letterSpacing: "0.1em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {t.url.replace(/^https?:\/\//, "")}
                   </span>
-                  <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--accent-cyan)", whiteSpace: "nowrap" }}>
+                  <span style={{ ...mono, color: "var(--accent-cyan)", whiteSpace: "nowrap" }}>
                     {t.type} ↗
                   </span>
                 </a>
@@ -365,23 +355,23 @@ export default function ArtistContent({ member, events }: { member: SquadMember;
                   {/* Date */}
                   <div style={{ textAlign: "center" }}>
                     <p style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 28, letterSpacing: "0.05em", lineHeight: 1, color: "var(--white)" }}>{ev.day}</p>
-                    <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 8, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--gray)", marginTop: 2 }}>{parseMonth(ev.month)} {ev.year}</p>
+                    <p style={{ ...mono, fontSize: 8, color: "var(--gray)", marginTop: 2 }}>{parseMonth(ev.month)} {ev.year}</p>
                   </div>
                   {/* Badge */}
                   <div>
-                    <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: 8, letterSpacing: "0.15em", textTransform: "uppercase", color: ev.type === "upcoming" ? "var(--accent-cyan)" : "var(--gray)", border: `1px solid ${ev.type === "upcoming" ? "rgba(0,255,204,0.3)" : "rgba(255,255,255,0.15)"}`, padding: "3px 7px" }}>
+                    <span style={{ ...mono, fontSize: 8, color: ev.type === "upcoming" ? "var(--accent-cyan)" : "var(--gray)", border: `1px solid ${ev.type === "upcoming" ? "rgba(0,255,204,0.3)" : "rgba(255,255,255,0.15)"}`, padding: "3px 7px" }}>
                       {ev.type}
                     </span>
                   </div>
                   {/* Body */}
                   <div className="event-row-body">
                     <p style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 18, letterSpacing: "0.04em", color: "var(--white)" }}>{ev.title}</p>
-                    <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "var(--gray)", letterSpacing: "0.1em" }}>{ev.venue} — {ev.city}</p>
+                    <p style={{ ...mono, color: "var(--gray)" }}>{ev.venue} — {ev.city}</p>
                   </div>
                   {/* Arrow */}
                   {ev.slug && (
                     <div className="event-row-arrow">
-                      <Link href={`/events/${ev.slug}`} style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, color: "var(--gray)", textDecoration: "none", letterSpacing: "0.1em" }}>
+                      <Link href={`/events/${ev.slug}`} style={{ ...mono, color: "var(--gray)", textDecoration: "none" }}>
                         Info →
                       </Link>
                     </div>

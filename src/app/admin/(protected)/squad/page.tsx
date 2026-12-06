@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { SquadMember } from '@/lib/db';
 import AdminSearch, { matchesSearch } from '../AdminSearch';
 import { saveJson } from '../saveJson';
+import { adminTitleStyle } from '@/lib/typography';
 
 type GalleryItem = { url: string; isMain: boolean; visible: boolean };
 type TraxxItem = { url: string; type: 'Single' | 'Release' | 'DJ Mix' };
@@ -258,7 +259,7 @@ export default function AdminSquadPage() {
       {/* Header row */}
       <div className="admin-page-head">
         <div>
-          <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>SQUAD</h1>
+          <h1 style={adminTitleStyle}>SQUAD</h1>
           <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>{members.length} members · A–Z</p>
         </div>
         {!showForm && (

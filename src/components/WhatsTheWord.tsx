@@ -7,21 +7,7 @@ import type { Event, TraxxxItem } from "@/lib/db";
 import type { FeaturedEntry } from "@/lib/featured";
 import { eventDate, isUpcoming } from "@/lib/eventDate";
 import { canOptimize } from "@/lib/images";
-
-const mono: React.CSSProperties = {
-  fontFamily: "var(--font-mono), monospace",
-  fontSize: 9,
-  letterSpacing: "0.22em",
-  textTransform: "uppercase",
-};
-
-const titleStyle: React.CSSProperties = {
-  fontFamily: "var(--font-bebas), sans-serif",
-  fontSize: "clamp(24px, 3.4vw, 34px)",
-  letterSpacing: "0.04em",
-  lineHeight: 1.05,
-  color: "var(--white)",
-};
+import { mono, cardTitleStyle as titleStyle } from "@/lib/typography";
 
 const linkStyle: React.CSSProperties = {
   ...mono,

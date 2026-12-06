@@ -7,17 +7,11 @@ import { useEffect, useRef, useState } from "react";
 import type { Event } from "@/lib/db";
 import { eventDate, isUpcoming } from "@/lib/eventDate";
 import { canOptimize, isVideo, optimizedSrc } from "@/lib/images";
+import { mono, showcaseTitleStyle, bodyTextStyle } from "@/lib/typography";
 
 const AGSymbol = dynamic(() => import("@/components/AGSymbol"), { ssr: false });
 
 const DAY_ABBR = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-
-const mono: React.CSSProperties = {
-  fontFamily: "var(--font-mono), monospace",
-  fontSize: 9,
-  letterSpacing: "0.22em",
-  textTransform: "uppercase",
-};
 
 type Slide =
   | { kind: "upcoming"; ev: Event }
@@ -94,7 +88,7 @@ function EventSlide({ ev, past }: { ev: Event; past: boolean }) {
       : ev.slug && <Link href={`/events/${ev.slug}`} className="evs-btn">Details</Link>;
 
   const title = (
-    <span style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(30px, 5vw, 48px)", letterSpacing: "0.04em", lineHeight: 1, color: "var(--white)" }}>
+    <span style={showcaseTitleStyle}>
       {ev.title}
     </span>
   );
@@ -129,7 +123,7 @@ function EventSlide({ ev, past }: { ev: Event; past: boolean }) {
         </div>
         <div className="evs-info">
           {ev.slug ? <Link href={`/events/${ev.slug}`} style={{ textDecoration: "none" }}>{title}</Link> : title}
-          <p style={{ fontSize: 13, lineHeight: 1.8, color: "rgba(255,255,255,0.65)" }}>{ev.desc}</p>
+          <p style={{ ...bodyTextStyle, color: "rgba(255,255,255,0.65)" }}>{ev.desc}</p>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { sectionEyebrowStyle } from "@/lib/typography";
 
 export default function Marquee() {
   const [items, setItems] = useState<string[]>([]);
@@ -41,10 +42,7 @@ export default function Marquee() {
           <span
             key={i}
             style={{
-              fontFamily: "var(--font-mono), monospace",
-              fontSize: 9,
-              letterSpacing: "0.3em",
-              textTransform: "uppercase",
+              ...sectionEyebrowStyle,
               color: "var(--accent-cyan)",
               padding: "0 40px",
               whiteSpace: "nowrap",

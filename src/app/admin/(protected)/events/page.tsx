@@ -9,6 +9,7 @@ import { canOptimize, isVideo } from '@/lib/images';
 import { compressImage } from '@/lib/compressImage';
 import AdminSearch, { matchesSearch } from '../AdminSearch';
 import { saveJson } from '../saveJson';
+import { adminTitleStyle } from '@/lib/typography';
 
 const MONTH_ABBR = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const MONTH_TO_NUM: Record<string, string> = {
@@ -236,7 +237,7 @@ export default function AdminEventsPage() {
     <div>
       <div className="admin-page-head">
         <div>
-          <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
+          <h1 style={adminTitleStyle}>
             EVENTS
           </h1>
           <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>

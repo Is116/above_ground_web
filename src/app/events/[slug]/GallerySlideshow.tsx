@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useState, useEffect, useRef } from 'react';
 import { canOptimize, isVideo } from '@/lib/images';
+import { mono, heroTitleStyle } from '@/lib/typography';
 
 interface Props {
   items: string[];
@@ -100,10 +101,10 @@ export default function GallerySlideshow({ items, title, venue, city, artists, s
 
         {/* Event info overlay */}
         <div className="evp-overlay">
-          <div style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#00ffcc', marginBottom: 10 }}>
+          <div style={{ ...mono, color: '#00ffcc', marginBottom: 10 }}>
             {venue} · {city}
           </div>
-          <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 'clamp(32px, 6vw, 64px)', letterSpacing: '0.04em', lineHeight: 1, color: '#fff', marginBottom: parsed.length ? 16 : 0 }}>
+          <h1 style={{ ...heroTitleStyle, lineHeight: 1, color: '#fff', marginBottom: parsed.length ? 16 : 0 }}>
             {title}
           </h1>
           {parsed.length > 0 && (

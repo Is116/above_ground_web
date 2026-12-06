@@ -6,6 +6,7 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import type { Event } from "@/lib/db";
 import { canOptimize } from "@/lib/images";
+import { sectionEyebrowStyle, heroTitleStyle, showcaseTitleStyle, ctaButtonStyle } from "@/lib/typography";
 
 // ── Timeline helpers ──────────────────────────────────────────────────────────
 
@@ -32,7 +33,7 @@ function isPastMs(e: Event, now: number): boolean {
 
 const mono: React.CSSProperties = {
   fontFamily: "var(--font-mono), monospace",
-  letterSpacing: "0.15em",
+  letterSpacing: "0.22em",
   textTransform: "uppercase" as const,
 };
 
@@ -144,8 +145,8 @@ export default function EventsPage() {
 
         {/* ── Page header ───────────────────────────────────────────────────── */}
         <div className="events-header">
-          <p style={{ ...mono, fontSize: 9, color: "rgba(255,255,255,0.3)", marginBottom: 10 }}>01 / Events</p>
-          <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(40px, 8vw, 72px)", letterSpacing: "0.05em", lineHeight: 1, marginBottom: 10 }}>
+          <p style={{ ...sectionEyebrowStyle, color: "rgba(255,255,255,0.3)", marginBottom: 10 }}>01 / Events</p>
+          <h1 style={{ ...heroTitleStyle, lineHeight: 1, marginBottom: 10 }}>
             Events
           </h1>
           <p style={{ ...mono, fontSize: 10, color: "rgba(255,255,255,0.4)" }}>
@@ -393,7 +394,7 @@ export default function EventsPage() {
               </div>
 
               {/* Title */}
-              <h2 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(24px, 3.5vw, 44px)", letterSpacing: "0.04em", lineHeight: 1.05, margin: 0 }}>
+              <h2 style={{ ...showcaseTitleStyle, lineHeight: 1.05, margin: 0 }}>
                 {selected.title}
               </h2>
 
@@ -420,7 +421,7 @@ export default function EventsPage() {
                   selected.slug ? (
                     <a
                       href={`/events/${selected.slug}`}
-                      style={{ display: "inline-block", ...mono, fontSize: 10, fontWeight: 700, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.2)", color: "#fff", padding: "10px 22px", textDecoration: "none" }}
+                      style={{ display: "inline-block", ...ctaButtonStyle, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.2)", color: "#fff", padding: "10px 22px", textDecoration: "none" }}
                     >
                       View Event →
                     </a>
@@ -431,7 +432,7 @@ export default function EventsPage() {
                       href={selected.ticketUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ display: "inline-block", ...mono, fontSize: 10, fontWeight: 700, background: "#00ffcc", color: "#0a0a0a", border: "none", padding: "10px 22px", textDecoration: "none" }}
+                      style={{ display: "inline-block", ...ctaButtonStyle, background: "#00ffcc", color: "#0a0a0a", border: "none", padding: "10px 22px", textDecoration: "none" }}
                     >
                       Get Tickets →
                     </a>

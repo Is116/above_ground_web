@@ -14,6 +14,7 @@ import WhatsTheWord from "@/components/WhatsTheWord";
 import EventsShowcase from "@/components/EventsShowcase";
 import { featuredEntries } from "@/lib/featured";
 import { useMediaQuery } from "@/lib/useInView";
+import { mono, cardTitleStyle, liveHeadingStyle } from "@/lib/typography";
 import type { Event, ShopItem, SquadMember, TraxxxItem } from "@/lib/db";
 
 const SOUNDCLOUD_PLAYLIST = "https://soundcloud.com/abovegroundbos/sets/aboveground-live-sets";
@@ -22,13 +23,6 @@ const YOUTUBE_PLAYLIST = "https://youtube.com/playlist?list=PLdoaz7SJKi08&si=yKY
 const ParticleField = dynamic(() => import("@/components/ParticleField"), { ssr: false });
 const DJScene      = dynamic(() => import("@/components/DJScene"),       { ssr: false });
 const AGSymbol     = dynamic(() => import("@/components/AGSymbol"),      { ssr: false });
-
-const mono: React.CSSProperties = {
-  fontFamily: "var(--font-mono), monospace",
-  fontSize: 9,
-  letterSpacing: "0.22em",
-  textTransform: "uppercase",
-};
 
 export default function Home() {
   const [events, setEvents]               = useState<Event[] | null>(null);
@@ -95,7 +89,7 @@ export default function Home() {
           <div style={{ flex: 1, padding: "40px 24px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, justifyContent: "center" }}>
               <div className="pulse-dot" style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--accent-magenta)" }} />
-              <h3 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(22px, 5vw, 32px)", letterSpacing: "0.08em" }}>
+              <h3 style={liveHeadingStyle}>
                 Live and Direct
               </h3>
             </div>
@@ -154,7 +148,7 @@ export default function Home() {
                 </div>
 
                 <div>
-                  <div style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: "clamp(26px, 5vw, 36px)", letterSpacing: "0.05em", lineHeight: 1.1 }}>
+                  <div style={cardTitleStyle}>
                     {curSelecta.name}
                   </div>
                   <div style={{ ...mono, color: "var(--gray)", marginTop: 6 }}>{curSelecta.role}</div>
@@ -235,9 +229,9 @@ export default function Home() {
               onMouseLeave={e => (e.currentTarget.style.background = "var(--dark-gray)")}
             >
               <div style={{ fontSize: 40, marginBottom: 14, filter: "grayscale(1)" }}>{item.icon}</div>
-              <div style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 22, letterSpacing: "0.1em", marginBottom: 6 }}>{item.label}</div>
+              <div style={{ ...cardTitleStyle, marginBottom: 6 }}>{item.label}</div>
               <div style={{ ...mono, color: "var(--accent-cyan)", marginBottom: 8 }}>{item.price}</div>
-              <div style={{ ...mono, color: "rgba(255,255,255,0.2)", fontSize: 8 }}>Coming Soon</div>
+              <div style={{ ...mono, color: "rgba(255,255,255,0.2)" }}>Coming Soon</div>
             </div>
           ))}
         </div>

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { mono } from "@/lib/typography";
 
 const socials = [
   { label: "Instagram", href: "#" },
@@ -40,10 +41,7 @@ export default function Footer() {
             <Link
               href={s.href}
               style={{
-                fontFamily: "var(--font-mono), monospace",
-                fontSize: 9,
-                letterSpacing: "0.22em",
-                textTransform: "uppercase",
+                ...mono,
                 color: "var(--gray)",
                 textDecoration: "none",
                 transition: "color 0.2s",
@@ -57,15 +55,7 @@ export default function Footer() {
         ))}
       </ul>
 
-      <span
-        style={{
-          fontFamily: "var(--font-mono), monospace",
-          fontSize: 9,
-          letterSpacing: "0.18em",
-          color: "rgba(255,255,255,0.15)",
-          textTransform: "uppercase",
-        }}
-      >
+      <span style={{ ...mono, color: "rgba(255,255,255,0.15)" }}>
         AboveGround © 2021–2026
       </span>
     </footer>

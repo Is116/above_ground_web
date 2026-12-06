@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import { getEventBySlug, getEventSlugs, getSquadSlugs } from '@/lib/db';
+import { mono, heroTitleStyle, bodyTextStyle } from '@/lib/typography';
 import GallerySlideshow from './GallerySlideshow';
 
 export async function generateStaticParams() {
@@ -21,12 +22,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   if (!event) notFound();
 
   const gallery: string[] = event.gallery ? JSON.parse(event.gallery) : [];
-
-  const mono: React.CSSProperties = {
-    fontFamily: "var(--font-mono), monospace",
-    letterSpacing: '0.15em',
-    textTransform: 'uppercase' as const,
-  };
 
   return (
     <main style={{ background: '#000', minHeight: '100vh', color: '#fff' }}>
@@ -67,7 +62,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <div style={{ ...mono, fontSize: 9, color: 'rgba(255,255,255,0.3)', marginBottom: 12 }}>
               {event.venue} · {event.city}
             </div>
-            <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 'clamp(40px, 8vw, 80px)', letterSpacing: '0.04em', lineHeight: 1, marginBottom: 0 }}>
+            <h1 style={{ ...heroTitleStyle, lineHeight: 1, marginBottom: 0 }}>
               {event.title}
             </h1>
           </div>
@@ -100,7 +95,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               <div style={{ ...mono, fontSize: 9, color: '#00ffcc', marginBottom: 20 }}>
                 From the AG family:
               </div>
-              <p style={{ fontSize: 14, lineHeight: 1.9, color: 'rgba(255,255,255,0.65)', whiteSpace: 'pre-wrap' }}>
+              <p style={{ ...bodyTextStyle, color: 'rgba(255,255,255,0.65)', whiteSpace: 'pre-wrap' }}>
                 {event.thankyou}
               </p>
             </div>

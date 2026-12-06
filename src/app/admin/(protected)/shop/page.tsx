@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { ShopItem } from '@/lib/db';
 import AdminSearch, { matchesSearch } from '../AdminSearch';
 import { saveJson } from '../saveJson';
+import { adminTitleStyle } from '@/lib/typography';
 
 const EMPTY_FORM = {
   icon: '',
@@ -143,16 +144,7 @@ export default function AdminShopPage() {
     <div>
       <div className="admin-page-head">
         <div>
-          <h1
-            style={{
-              fontFamily: "var(--font-bebas), sans-serif",
-              fontSize: 36,
-              letterSpacing: '0.06em',
-              color: '#fff',
-              lineHeight: 1,
-              marginBottom: 4,
-            }}
-          >
+          <h1 style={adminTitleStyle}>
             SHOP
           </h1>
           <p

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ctaButtonStyle, bodyTextStyle, sectionTitleStyle } from "@/lib/typography";
 
 export default function MailingList() {
   const [email,    setEmail]    = useState("");
@@ -35,7 +36,7 @@ export default function MailingList() {
           style={{
             fontFamily: "var(--font-mono), monospace",
             fontSize: 9,
-            letterSpacing: "0.4em",
+            letterSpacing: "0.35em",
             textTransform: "uppercase",
             color: "var(--accent-magenta)",
             marginBottom: 20,
@@ -43,22 +44,13 @@ export default function MailingList() {
         >
           // Join The Community
         </p>
-        <h2
-          style={{
-            fontFamily: "var(--font-bebas), sans-serif",
-            fontSize: "clamp(36px, 8vw, 64px)",
-            letterSpacing: "0.05em",
-            lineHeight: 1,
-            marginBottom: 16,
-          }}
-        >
+        <h2 style={{ ...sectionTitleStyle, marginBottom: 16 }}>
           Stay in the Loop
         </h2>
         <p
           style={{
-            fontSize: 13,
+            ...bodyTextStyle,
             color: "var(--gray)",
-            lineHeight: 1.8,
             marginBottom: 40,
           }}
         >
@@ -100,16 +92,12 @@ export default function MailingList() {
           <button
             onClick={handleSubmit}
             style={{
+              ...ctaButtonStyle,
               flex: "0 0 auto",
               background: "var(--accent-cyan)",
               color: "var(--black)",
               border: "none",
-              fontFamily: "var(--font-mono), monospace",
-              fontSize: 10,
-              letterSpacing: "0.2em",
-              textTransform: "uppercase",
               padding: "14px 22px",
-              fontWeight: 700,
               whiteSpace: "nowrap",
               transition: "background 0.2s",
             }}

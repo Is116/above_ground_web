@@ -3,6 +3,7 @@
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import SectionHeader from "@/components/SectionHeader";
+import { mono, sectionIntroStyle } from "@/lib/typography";
 
 const CONTACT_LINKS = [
   { label: "Booking / General", href: "mailto:info@aboveground.club", value: "info@aboveground.club" },
@@ -18,7 +19,7 @@ export default function ContactPage() {
       <div style={{ paddingTop: 64 }}>
         <div className="section-pad-top" style={{ background: "var(--mid-gray)", borderBottom: "1px solid rgba(255,255,255,0.06)", position: "relative", zIndex: 10 }}>
           <SectionHeader num="06" title="Contact" sub="Get In Touch" />
-          <p style={{ fontFamily: "var(--font-mono), monospace", fontSize: 11, color: "var(--gray)", letterSpacing: "0.08em", lineHeight: 1.8, maxWidth: 520 }}>
+          <p style={{ ...sectionIntroStyle, maxWidth: 520 }}>
             Booking, press, collabs, or just want to say what&apos;s good — reach out.
           </p>
         </div>
@@ -39,7 +40,7 @@ export default function ContactPage() {
                 onMouseEnter={e => { e.currentTarget.style.background = "var(--mid-gray)"; e.currentTarget.style.borderLeftColor = "var(--accent-cyan)"; }}
                 onMouseLeave={e => { e.currentTarget.style.background = "var(--dark-gray)"; e.currentTarget.style.borderLeftColor = "transparent"; }}
               >
-                <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: 9, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--gray)" }}>
+                <span style={{ ...mono, color: "var(--gray)" }}>
                   {c.label}
                 </span>
                 <span style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 18, letterSpacing: "0.04em", color: "var(--accent-cyan)" }}>

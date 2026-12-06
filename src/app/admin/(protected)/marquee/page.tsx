@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { MarqueeItem } from '@/lib/db';
 import AdminSearch, { matchesSearch } from '../AdminSearch';
 import { saveJson } from '../saveJson';
+import { adminTitleStyle } from '@/lib/typography';
 
 const inputStyle: React.CSSProperties = {
   background: '#1a1a1a',
@@ -118,7 +119,7 @@ export default function AdminMarqueePage() {
   return (
     <div>
       <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
+        <h1 style={adminTitleStyle}>
           HOME PAGE TICKER
         </h1>
         <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>

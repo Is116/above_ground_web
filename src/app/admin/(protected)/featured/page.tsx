@@ -6,6 +6,7 @@ import type { Event, TraxxxItem } from '@/lib/db';
 import { featuredEntries, type FeaturedEntry } from '@/lib/featured';
 import { eventDate, isUpcoming } from '@/lib/eventDate';
 import AdminSearch, { matchesSearch } from '../AdminSearch';
+import { adminTitleStyle } from '@/lib/typography';
 
 const smallBtnStyle: React.CSSProperties = {
   background: 'transparent',
@@ -86,7 +87,7 @@ export default function AdminFeaturedPage() {
   return (
     <div>
       <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontFamily: "var(--font-bebas), sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
+        <h1 style={adminTitleStyle}>
           FEATURED
         </h1>
         <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
