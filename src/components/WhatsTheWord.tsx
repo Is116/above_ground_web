@@ -140,7 +140,7 @@ function TraxxxCard({ item }: { item: TraxxxItem }) {
       image={item.coverImage}
       badge={<Badge label={`♫ ${item.type}`} color="var(--accent-cyan)" bg="rgba(0,255,204,0.1)" border="rgba(0,255,204,0.3)" />}
     >
-      <div style={titleStyle}>{item.title}</div>
+      <div style={titleStyle} className="wtw-title">{item.title}</div>
       <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} style={linkStyle}>
         Listen
       </a>
@@ -162,7 +162,8 @@ function EventCard({ ev }: { ev: Event }) {
     return (
       <Card image={poster} badge={badge}>
         <div style={titleStyle}>
-          <span style={{ color: "var(--accent-cyan)" }}>{stamp}</span><br />{ev.title}
+          <span style={{ color: "var(--accent-cyan)" }}>{stamp}</span>
+          <div className="wtw-title">{ev.title}</div>
         </div>
         {ev.ticketUrl ? (
           <a href={ev.ticketUrl} target="_blank" rel="noopener noreferrer" className="ticket-btn">🎟️ Tickets 🎟️</a>
@@ -179,7 +180,7 @@ function EventCard({ ev }: { ev: Event }) {
         <span style={{ ...mono, fontSize: 10, color: "var(--gray)", display: "block", marginBottom: 6 }}>
           <span style={{ fontSize: 14, letterSpacing: 0, marginRight: 6 }}>↻</span>re-rewind:
         </span>
-        {ev.title}
+        <div className="wtw-title">{ev.title}</div>
       </div>
       {ev.slug && <Link href={`/events/${ev.slug}`} style={linkStyle}>Look Back At It</Link>}
     </Card>

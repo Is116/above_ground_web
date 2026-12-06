@@ -71,19 +71,19 @@ export default function Home() {
       <Nav />
 
       {/* ── FEATURED / WHAT'S THE WORD ── */}
-      <section id="hero" style={{ position: "relative", zIndex: 10, minHeight: "100vh", overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "150px 20px 100px" }}>
+      <section id="hero" style={{ position: "relative", zIndex: 10, minHeight: isDesktop ? "100vh" : "100dvh", overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: isDesktop ? "150px 20px 100px" : "96px 16px 56px" }}>
         <div style={{ position: "absolute", inset: 0, zIndex: 0 }}><DJScene /></div>
-        <div style={{ position: "absolute", top: 64, left: 0, right: 0, zIndex: 2 }}><Marquee /></div>
+        <div style={{ position: "absolute", top: isDesktop ? 64 : 44, left: 0, right: 0, zIndex: 2 }}><Marquee /></div>
 
         <div style={{ position: "relative", zIndex: 1, width: "min(1000px, 92vw)", animation: "fadeUp .8s ease forwards .6s", opacity: 0 }}>
-          <p style={{ ...mono, fontSize: 9, color: "rgba(255,255,255,0.28)", letterSpacing: "0.35em", marginBottom: 28 }}>
+          <p style={{ ...mono, fontSize: 9, color: "rgba(255,255,255,0.28)", letterSpacing: "0.35em", marginBottom: isDesktop ? 28 : 16 }}>
             What&apos;s the Word?
           </p>
 
           <WhatsTheWord entries={featured} />
         </div>
 
-        <p style={{ position: "absolute", bottom: 36, left: 0, right: 0, textAlign: "center", ...mono, color: "var(--gray)", animation: "fadeUp .8s ease forwards 1.2s", opacity: 0, zIndex: 1 }}>
+        <p style={{ position: "absolute", bottom: isDesktop ? 36 : 16, left: 0, right: 0, textAlign: "center", ...mono, color: "var(--gray)", animation: "fadeUp .8s ease forwards 1.2s", opacity: 0, zIndex: 1 }}>
           ↓ Scroll
         </p>
       </section>
