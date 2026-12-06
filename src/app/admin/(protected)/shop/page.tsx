@@ -32,7 +32,7 @@ const smallBtnStyle: React.CSSProperties = {
   cursor: 'crosshair',
 };
 
-const COLUMNS = '24px 40px 80px 1fr 120px 70px 120px';
+const TABLE_VARS = { '--cols': '24px 40px 60px minmax(120px, 1fr) 100px 80px 110px' } as React.CSSProperties;
 
 const labelStyle: React.CSSProperties = {
   display: 'block',
@@ -141,14 +141,7 @@ export default function AdminShopPage() {
 
   return (
     <div>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 32,
-        }}
-      >
+      <div className="admin-page-head">
         <div>
           <h1
             style={{
@@ -215,7 +208,7 @@ export default function AdminShopPage() {
             {editingId !== null ? 'EDIT ITEM' : 'ADD ITEM'}
           </div>
           <form onSubmit={handleSubmit}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 20 }}>
+            <div className="admin-form-grid" style={{ '--cols': '1fr 1fr 1fr', marginBottom: 20 } as React.CSSProperties}>
               <div>
                 <label style={labelStyle}>Icon (symbol/emoji)</label>
                 <input
@@ -291,24 +284,9 @@ export default function AdminShopPage() {
 
       <AdminSearch value={search} onChange={setSearch} shown={visible.length} total={items.length} note="clear search to reorder" />
 
-      <div
-        style={{
-          background: '#111',
-          border: '1px solid rgba(255,255,255,0.06)',
-        }}
-      >
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: COLUMNS,
-            padding: '12px 20px',
-            borderBottom: '1px solid rgba(255,255,255,0.08)',
-            fontSize: 9,
-            letterSpacing: '0.18em',
-            textTransform: 'uppercase',
-            color: 'rgba(255,255,255,0.35)',
-          }}
-        >
+      {/* Columns on wide screens, cards when narrow (see .adm-* in globals.css). Drag handles hide on cards (touch can't drag); the arrows still work. */}
+      <div className="adm-table">
+        <div className="adm-row adm-head" style={TABLE_VARS}>
           <div />
           <div>#</div>
           <div>Icon</div>
@@ -319,94 +297,40 @@ export default function AdminShopPage() {
         </div>
 
         {visible.length === 0 && (
-          <div
-            style={{
-              padding: '32px 20px',
-              fontSize: 11,
-              color: 'rgba(255,255,255,0.25)',
-              textAlign: 'center',
-            }}
-          >
-            {searching ? 'No matches.' : 'No shop items yet.'}
-          </div>
+          <div className="adm-empty">{searching ? 'No matches.' : 'No shop items yet.'}</div>
         )}
 
         {visible.map((item) => { const idx = items.indexOf(item); return (
           <div
             key={item.id}
+            className="adm-row"
             draggable={!searching}
             onDragStart={() => setDragIdx(idx)}
             onDragOver={e => e.preventDefault()}
             onDrop={() => handleDrop(idx)}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: COLUMNS,
-              padding: '14px 20px',
-              borderBottom: '1px solid rgba(255,255,255,0.06)',
-              fontSize: 11,
-              color: 'rgba(255,255,255,0.75)',
-              alignItems: 'center',
-              opacity: dragIdx === idx ? 0.4 : 1,
-              cursor: searching ? 'default' : 'grab',
-            }}
+            style={{ ...TABLE_VARS, opacity: dragIdx === idx ? 0.4 : 1, cursor: searching ? 'default' : 'grab' }}
           >
-            <div style={{ color: 'rgba(255,255,255,0.25)', fontSize: 14, visibility: searching ? 'hidden' : 'visible' }} title="Drag to reorder">⠿</div>
+            <div className="adm-card-hide" style={{ color: 'rgba(255,255,255,0.25)', fontSize: 14, visibility: searching ? 'hidden' : 'visible' }} title="Drag to reorder">⠿</div>
             <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)' }}>{idx + 1}</div>
-            <div
-              style={{
-                fontSize: 20,
-                color: '#ffe600',
-              }}
-            >
-              {item.icon}
-            </div>
-            <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingRight: 12 }}>
-              {item.label}
-            </div>
-            <div
-              style={{
-                fontFamily: "'Bebas Neue', sans-serif",
-                fontSize: 16,
-                color: '#00ffcc',
-                letterSpacing: '0.05em',
-              }}
-            >
+            <div style={{ fontSize: 20, color: '#ffe600' }}>{item.icon}</div>
+            <div className="adm-title adm-clip" title={item.label}>{item.label}</div>
+            <div className="adm-push" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 16, color: '#00ffcc', letterSpacing: '0.05em' }}>
               {item.price}
             </div>
-            <div style={{ display: 'flex', gap: 4 }}>
+            <div className="adm-order">
               <button onClick={() => moveItem(idx, -1)} disabled={searching || idx === 0} style={{ ...smallBtnStyle, opacity: searching || idx === 0 ? 0.3 : 1 }}>↑</button>
               <button onClick={() => moveItem(idx, 1)} disabled={searching || idx === items.length - 1} style={{ ...smallBtnStyle, opacity: searching || idx === items.length - 1 ? 0.3 : 1 }}>↓</button>
             </div>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="adm-actions">
               <button
                 onClick={() => handleEdit(item)}
-                style={{
-                  background: 'transparent',
-                  border: '1px solid rgba(0,255,204,0.3)',
-                  color: '#00ffcc',
-                  padding: '4px 10px',
-                  fontFamily: "'Space Mono', monospace",
-                  fontSize: 9,
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  cursor: 'crosshair',
-                }}
+                style={{ background: 'transparent', border: '1px solid rgba(0,255,204,0.3)', color: '#00ffcc', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}
               >
                 Edit
               </button>
               <button
                 onClick={() => handleDelete(item.id)}
-                style={{
-                  background: 'transparent',
-                  border: '1px solid rgba(255,68,68,0.3)',
-                  color: '#ff4444',
-                  padding: '4px 10px',
-                  fontFamily: "'Space Mono', monospace",
-                  fontSize: 9,
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  cursor: 'crosshair',
-                }}
+                style={{ background: 'transparent', border: '1px solid rgba(255,68,68,0.3)', color: '#ff4444', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}
               >
                 Del
               </button>

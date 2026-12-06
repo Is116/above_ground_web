@@ -23,8 +23,13 @@ export default function AdminLoginPage() {
 
       if (res.ok) {
         router.push('/admin');
-      } else {
+      } else if (res.status === 401) {
         setError('Wrong password.');
+      } else if (res.status === 429) {
+        const minutes = Math.ceil(Number(res.headers.get('Retry-After') ?? 900) / 60);
+        setError(`Too many attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`);
+      } else {
+        setError(`Login failed (error ${res.status}). Check the server's AUTH_SECRET / ADMIN_PASSWORD settings.`);
       }
     } catch {
       setError('Something went wrong. Try again.');

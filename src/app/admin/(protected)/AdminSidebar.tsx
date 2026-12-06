@@ -23,25 +23,9 @@ export default function AdminSidebar() {
   }
 
   return (
-    <aside
-      style={{
-        width: 200,
-        minWidth: 200,
-        height: '100vh',
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        background: '#111',
-        borderRight: '1px solid rgba(255,255,255,0.07)',
-        display: 'flex',
-        flexDirection: 'column',
-        padding: '32px 0',
-        fontFamily: "'Space Mono', monospace",
-        zIndex: 100,
-      }}
-    >
+    <aside className="admin-sidebar">
       {/* Header */}
-      <div style={{ padding: '0 24px 32px' }}>
+      <div className="admin-sidebar-head">
         <div
           style={{
             fontFamily: "'Bebas Neue', sans-serif",
@@ -54,6 +38,7 @@ export default function AdminSidebar() {
           AG ADMIN
         </div>
         <div
+          className="admin-sidebar-head-sub"
           style={{
             fontSize: 9,
             letterSpacing: '0.2em',
@@ -67,16 +52,10 @@ export default function AdminSidebar() {
       </div>
 
       {/* Divider */}
-      <div
-        style={{
-          height: 1,
-          background: 'rgba(255,255,255,0.07)',
-          marginBottom: 16,
-        }}
-      />
+      <div className="admin-sidebar-divider" />
 
       {/* Nav links */}
-      <nav style={{ flex: 1, padding: '0 16px' }}>
+      <nav className="admin-nav">
         {NAV_LINKS.map(({ href, label }) => {
           const isActive =
             href === '/admin' ? pathname === '/admin' : pathname.startsWith(href);
@@ -85,7 +64,6 @@ export default function AdminSidebar() {
               key={href}
               href={href}
               style={{
-                display: 'block',
                 padding: '10px 12px',
                 fontSize: 11,
                 letterSpacing: '0.12em',
@@ -98,7 +76,6 @@ export default function AdminSidebar() {
                 borderLeft: isActive
                   ? '2px solid #00ffcc'
                   : '2px solid transparent',
-                marginBottom: 4,
                 transition: 'all 0.15s',
               }}
             >
@@ -109,14 +86,8 @@ export default function AdminSidebar() {
       </nav>
 
       {/* Logout */}
-      <div style={{ padding: '16px 16px 0' }}>
-        <div
-          style={{
-            height: 1,
-            background: 'rgba(255,255,255,0.07)',
-            marginBottom: 16,
-          }}
-        />
+      <div className="admin-logout">
+        <div className="admin-sidebar-divider" />
         <button
           onClick={handleLogout}
           style={{

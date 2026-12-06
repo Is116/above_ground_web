@@ -36,6 +36,12 @@ function autoSlug(date: string, title: string): string {
   return `${yy}${mm}-${word}`;
 }
 
+// Medium width merges Venue + Location into one "venue · city" column.
+const TABLE_VARS = {
+  '--cols': '80px 110px minmax(160px, 2fr) minmax(100px, 1fr) minmax(100px, 1fr) 70px 110px',
+  '--cols-md': '80px 110px minmax(140px, 1.4fr) minmax(120px, 1fr) 24px 110px',
+} as React.CSSProperties;
+
 const EMPTY_FORM = {
   host: 'ag',
   title: '',
@@ -207,7 +213,7 @@ export default function AdminEventsPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 32 }}>
+      <div className="admin-page-head">
         <div>
           <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
             EVENTS
@@ -234,7 +240,7 @@ export default function AdminEventsPage() {
           <form onSubmit={handleSubmit}>
 
             {/* Row 1: Host + Title */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16 }}>
+            <div className="admin-form-grid" style={{ '--cols': '1fr 2fr' } as React.CSSProperties}>
               <div>
                 <label style={labelStyle}>Host</label>
                 <select value={form.host} onChange={(e) => setField('host', e.target.value)} style={inputStyle}>
@@ -249,7 +255,7 @@ export default function AdminEventsPage() {
             </div>
 
             {/* Row 2: Date + Venue + Location */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 16 }}>
+            <div className="admin-form-grid" style={{ '--cols': '1fr 1fr 1fr' } as React.CSSProperties}>
               <div>
                 <label style={labelStyle}>Date</label>
                 <input
@@ -277,7 +283,7 @@ export default function AdminEventsPage() {
             </div>
 
             {/* Slug + Soundcloud + Ticket URL */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 16 }}>
+            <div className="admin-form-grid" style={{ '--cols': '1fr 1fr 1fr' } as React.CSSProperties}>
               <div>
                 <label style={labelStyle}>Page Slug (YYMM-word, auto-suggested)</label>
                 <input
@@ -387,29 +393,24 @@ export default function AdminEventsPage() {
 
       <AdminSearch value={search} onChange={setSearch} shown={visible.length} total={events.length} />
 
-      {/* Event list table */}
-      <div style={{ background: '#111', border: '1px solid rgba(255,255,255,0.06)' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '80px 110px 1fr 140px 160px 70px 100px', padding: '12px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)' }}>
+      {/* Event list table: columns on wide screens, cards when narrow (see .adm-* in globals.css) */}
+      <div className="adm-table">
+        <div className="adm-row adm-head" style={TABLE_VARS}>
           <div>Host</div>
           <div>Date</div>
           <div>Title</div>
           <div>Venue</div>
-          <div>Location</div>
-          <div>Featured</div>
+          <div className="adm-md-hide">Location</div>
+          <div className="adm-md-blank">Featured</div>
           <div>Actions</div>
         </div>
 
         {visible.length === 0 && (
-          <div style={{ padding: '32px 20px', fontSize: 11, color: 'rgba(255,255,255,0.25)', textAlign: 'center' }}>
-            {events.length ? 'No matches.' : 'No events yet.'}
-          </div>
+          <div className="adm-empty">{events.length ? 'No matches.' : 'No events yet.'}</div>
         )}
 
         {visible.map((event) => (
-          <div
-            key={event.id}
-            style={{ display: 'grid', gridTemplateColumns: '80px 110px 1fr 140px 160px 70px 100px', padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: 11, color: 'rgba(255,255,255,0.75)', alignItems: 'center' }}
-          >
+          <div key={event.id} className="adm-row" style={TABLE_VARS}>
             <div>
               <span style={{ fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: event.type === 'ag' ? '#00ffcc' : '#ffe600', background: event.type === 'ag' ? 'rgba(0,255,204,0.08)' : 'rgba(255,230,0,0.08)', padding: '2px 6px' }}>
                 {event.type === 'ag' ? 'AG' : 'Community'}
@@ -418,19 +419,20 @@ export default function AdminEventsPage() {
             <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.5)' }}>
               {event.month} {event.day}, {event.year}
             </div>
-            <div style={{ fontWeight: 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingRight: 12 }}>
+            <div className="adm-title adm-clip" title={event.title}>
               {event.title}
             </div>
-            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.45)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <div className="adm-sub adm-clip" style={{ fontSize: 10, color: 'rgba(255,255,255,0.45)' }}>
               {event.venue}
+              <span className="adm-md-only"> · {event.city}</span>
             </div>
-            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.45)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <div className="adm-md-hide adm-clip" style={{ fontSize: 10, color: 'rgba(255,255,255,0.45)' }}>
               {event.city}
             </div>
-            <div>
-              {event.featured && <span style={{ fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#00ffcc' }}>★</span>}
+            <div className="adm-push">
+              {event.featured && <span style={{ fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#00ffcc' }} title="Featured">★</span>}
             </div>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="adm-actions">
               <button onClick={() => handleEdit(event)} style={{ background: 'transparent', border: '1px solid rgba(0,255,204,0.3)', color: '#00ffcc', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>
                 Edit
               </button>

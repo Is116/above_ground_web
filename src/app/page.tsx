@@ -101,7 +101,7 @@ export default function Home() {
               </h3>
             </div>
             <div style={{ maxWidth: 720, margin: "0 auto" }}>
-              <TwitchEmbed />
+              <TwitchEmbed autoplay={false} />
             </div>
           </div>
           <div style={{ width: "280px", height: "280px", flexShrink: 0, overflow: "hidden" }} className="desktop-arrow">

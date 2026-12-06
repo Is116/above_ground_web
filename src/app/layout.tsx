@@ -17,7 +17,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // Extensions like Grammarly add attributes to <html>/<body> before hydration; suppressHydrationWarning
+    // ignores attribute differences on these two elements only.
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -25,7 +27,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body style={{ fontFamily: "Inter, system-ui, sans-serif" }}>
+      <body style={{ fontFamily: "Inter, system-ui, sans-serif" }} suppressHydrationWarning>
         <div className="noise-overlay" />
         <div className="scanlines" />
         {children}

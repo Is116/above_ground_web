@@ -255,6 +255,11 @@ a, button { cursor: crosshair; }
 .wtw-thumb { aspect-ratio: 4 / 5; background: #0a0a0a; overflow: hidden; }
 .wtw-thumb img { width: 100%; height: 100%; display: block; }
 .wtw-body  { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; overflow-wrap: anywhere; }
+.wtw-nav   { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 24px; }
+.wtw-nav > button { background: none; border: none; padding: 4px 8px; font-size: 22px; line-height: 1; color: rgba(255,255,255,0.4); transition: color 0.2s; }
+.wtw-nav > button:hover { color: var(--white); }
+.wtw-nav > .wtw-dot { width: 6px; height: 6px; padding: 0; border-radius: 3px; background: rgba(255,255,255,0.2); transition: all 0.3s ease; }
+.wtw-nav > .wtw-dot.active { width: 20px; background: var(--accent-cyan); }
 
 /* Tickets call-to-action (featured cards + events section) */
 .ticket-btn {
@@ -304,4 +309,85 @@ a, button { cursor: crosshair; }
   .evs-stage   { padding: 28px 0 40px; }
   .evs-body    { grid-template-columns: auto minmax(0, 150px); gap: 16px; }
   .evs-info    { grid-column: 1 / -1; }
+}
+
+/* ─── Admin shell ─── */
+.admin-shell   { display: flex; min-height: 100vh; background: #0a0a0a; font-family: 'Space Mono', monospace; }
+.admin-sidebar {
+  width: 200px; min-width: 200px; height: 100vh; position: fixed; top: 0; left: 0; z-index: 100;
+  display: flex; flex-direction: column; padding: 32px 0;
+  background: #111; border-right: 1px solid rgba(255,255,255,0.07); font-family: 'Space Mono', monospace;
+}
+.admin-sidebar-head { padding: 0 24px 32px; }
+.admin-sidebar-divider { height: 1px; background: rgba(255,255,255,0.07); margin-bottom: 16px; }
+.admin-nav     { flex: 1; padding: 0 16px; }
+.admin-nav a   { display: block; margin-bottom: 4px; white-space: nowrap; }
+.admin-logout  { padding: 16px 16px 0; }
+/* The content area is a size container so admin tables/forms respond to the space they actually get. */
+.admin-main    { margin-left: 200px; flex: 1; min-width: 0; padding: 40px 48px; min-height: 100vh; container-type: inline-size; }
+
+@media (max-width: 1100px) {
+  .admin-main    { padding: 40px 24px; }
+}
+
+@media (max-width: 768px) {
+  .admin-shell   { flex-direction: column; }
+  .admin-sidebar {
+    position: sticky; width: 100%; min-width: 0; height: auto;
+    flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 16px;
+    border-right: none; border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .admin-sidebar-head    { padding: 0; }
+  .admin-sidebar-head-sub,
+  .admin-sidebar-divider { display: none; }
+  .admin-nav     { order: 3; flex: 1 0 100%; display: flex; gap: 4px; padding: 0; overflow-x: auto; scrollbar-width: none; }
+  .admin-nav::-webkit-scrollbar { display: none; }
+  .admin-nav a   { margin-bottom: 0; }
+  .admin-logout  { margin-left: auto; padding: 0; }
+  .admin-main    { margin-left: 0; padding: 24px 16px; min-height: 0; }
+}
+
+/* ─── Admin forms ─── */
+.admin-form-grid { display: grid; grid-template-columns: var(--cols); gap: 16px; margin-bottom: 16px; }
+.admin-page-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 32px; }
+@container (max-width: 600px) {
+  .admin-form-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── Admin tables ───
+   Each table sets --cols (and optionally --cols-md) on its rows. Cell roles:
+   .adm-title  main text        .adm-sub    secondary line      .adm-push   pushed right in cards
+   .adm-order  ↑↓ buttons       .adm-actions Edit/Del            .adm-card-hide  hidden on cards
+   .adm-md-hide hidden at medium width and below; .adm-md-only shown only then; .adm-md-blank blanked. */
+.adm-table   { background: #111; border: 1px solid rgba(255,255,255,0.06); }
+.adm-row     { display: grid; grid-template-columns: var(--cols); align-items: center; padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 11px; color: rgba(255,255,255,0.75); }
+.adm-head    { padding: 12px 20px; border-bottom-color: rgba(255,255,255,0.08); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+.adm-empty   { padding: 32px 20px; font-size: 11px; color: rgba(255,255,255,0.25); text-align: center; }
+.adm-row > * { min-width: 0; }
+.adm-clip    { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 12px; }
+.adm-actions { display: flex; gap: 8px; }
+.adm-order   { display: flex; gap: 4px; }
+.adm-md-only { display: none; }
+
+/* Medium width: tables may drop or merge columns via --cols-md. */
+@container (max-width: 820px) {
+  .adm-row     { grid-template-columns: var(--cols-md, var(--cols)); }
+  .adm-md-hide { display: none; }
+  .adm-md-only { display: inline; }
+  .adm-md-blank { visibility: hidden; }
+}
+
+/* Narrow: each row becomes a card — a line of details, the title, a secondary line, then buttons. */
+@container (max-width: 640px) {
+  .adm-row.adm-head { display: none; }
+  .adm-row     { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 16px; }
+  .adm-row > * { order: 1; }
+  .adm-card-hide { display: none; }
+  .adm-title   { order: 2; flex: 1 0 100%; white-space: normal; padding-right: 0; font-size: 13px; }
+  .adm-sub     { order: 3; flex: 1 0 100%; white-space: normal; padding-right: 0; }
+  .adm-push    { margin-left: auto; }
+  .adm-order   { order: 4; }
+  .adm-actions { order: 4; flex: 1 1 auto; }
+  .adm-actions button { flex: 1; padding: 8px 10px !important; }
+  .adm-order button   { padding: 6px 14px !important; }
 }

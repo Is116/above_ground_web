@@ -43,6 +43,12 @@ function autoInitials(name: string): string {
   return name.split(/\s+/).map((w) => w[0]?.toUpperCase() ?? '').join('').slice(0, 3);
 }
 
+// Medium width drops the Slug column; cards show the role under the name.
+const TABLE_VARS = {
+  '--cols': '50px minmax(120px, 1fr) 160px minmax(100px, 1fr) 50px 110px',
+  '--cols-md': '50px minmax(120px, 1fr) minmax(100px, 1fr) 50px 110px',
+} as React.CSSProperties;
+
 const inputStyle: React.CSSProperties = {
   background: '#1a1a1a',
   border: '1px solid rgba(255,255,255,0.15)',
@@ -250,7 +256,7 @@ export default function AdminSquadPage() {
   return (
     <div>
       {/* Header row */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 32 }}>
+      <div className="admin-page-head">
         <div>
           <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>SQUAD</h1>
           <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>{members.length} members · A–Z</p>
@@ -272,7 +278,7 @@ export default function AdminSquadPage() {
           <form onSubmit={handleSubmit}>
 
             {/* ── Basic Info ── */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 16 }}>
+            <div className="admin-form-grid" style={{ '--cols': '1fr 1fr 1fr' } as React.CSSProperties}>
               <div>
                 <label style={labelStyle}>Artist Name</label>
                 <input type="text" value={form.name} onChange={(e) => setField('name', e.target.value)} required style={inputStyle} />
@@ -288,7 +294,7 @@ export default function AdminSquadPage() {
             </div>
 
             {/* BPM + Quote */}
-            <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: 16, marginBottom: 16 }}>
+            <div className="admin-form-grid" style={{ '--cols': '140px 1fr' } as React.CSSProperties}>
               <div>
                 <label style={labelStyle}>Fave BPM</label>
                 <input type="number" min={60} max={220} value={form.bpm} onChange={(e) => setField('bpm', e.target.value)} placeholder="128" style={inputStyle} />
@@ -308,7 +314,7 @@ export default function AdminSquadPage() {
             <div style={dividerStyle} />
 
             {/* Notable Shows + Also Known As */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+            <div className="admin-form-grid" style={{ '--cols': '1fr 1fr' } as React.CSSProperties}>
               <div>
                 <label style={labelStyle}>Notable Shows — one per line</label>
                 <textarea value={form.notableShows} onChange={(e) => setField('notableShows', e.target.value)} rows={4} placeholder={"Fabric, London 2023\nBoiler Room Berlin 2024\n..."} style={{ ...inputStyle, resize: 'vertical' }} />
@@ -415,21 +421,21 @@ export default function AdminSquadPage() {
       <AdminSearch value={search} onChange={setSearch} shown={visible.length} total={members.length} />
 
       {/* Member list */}
-      <div style={{ background: '#111', border: '1px solid rgba(255,255,255,0.06)' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '50px 1fr 160px 1fr 50px 100px', padding: '12px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)' }}>
-          <div>Init.</div><div>Name</div><div>Slug</div><div>Role</div><div>BPM</div><div>Actions</div>
+      <div className="adm-table">
+        <div className="adm-row adm-head" style={TABLE_VARS}>
+          <div>Init.</div><div>Name</div><div className="adm-md-hide">Slug</div><div>Role</div><div>BPM</div><div>Actions</div>
         </div>
         {visible.length === 0 && (
-          <div style={{ padding: '32px 20px', fontSize: 11, color: 'rgba(255,255,255,0.25)', textAlign: 'center' }}>{members.length ? 'No matches.' : 'No squad members yet.'}</div>
+          <div className="adm-empty">{members.length ? 'No matches.' : 'No squad members yet.'}</div>
         )}
         {visible.map((member) => (
-          <div key={member.id} style={{ display: 'grid', gridTemplateColumns: '50px 1fr 160px 1fr 50px 100px', padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: 11, color: 'rgba(255,255,255,0.75)', alignItems: 'center' }}>
+          <div key={member.id} className="adm-row" style={TABLE_VARS}>
             <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 16, color: '#00ffcc', letterSpacing: '0.05em' }}>{member.initials}</div>
-            <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingRight: 12 }}>{member.name}</div>
-            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{member.slug}</div>
-            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.5)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{member.role}</div>
-            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}>{member.bpm ?? '—'}</div>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="adm-title adm-clip" title={member.name}>{member.name}</div>
+            <div className="adm-md-hide adm-clip" style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}>{member.slug}</div>
+            <div className="adm-sub adm-clip" style={{ fontSize: 10, color: 'rgba(255,255,255,0.5)' }}>{member.role}</div>
+            <div className="adm-push" style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }} title="BPM">{member.bpm ?? '—'}</div>
+            <div className="adm-actions">
               <button onClick={() => handleEdit(member)} style={{ background: 'transparent', border: '1px solid rgba(0,255,204,0.3)', color: '#00ffcc', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>Edit</button>
               <button onClick={() => handleDelete(member.id)} style={{ background: 'transparent', border: '1px solid rgba(255,68,68,0.3)', color: '#ff4444', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>Del</button>
             </div>

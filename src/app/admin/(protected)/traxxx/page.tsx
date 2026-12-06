@@ -18,6 +18,12 @@ const EMPTY_FORM = {
   featured: false,
 };
 
+// Medium width drops the Platform column.
+const TABLE_VARS = {
+  '--cols': 'minmax(140px, 1fr) 90px 100px 90px 70px 110px',
+  '--cols-md': 'minmax(140px, 1fr) 90px 100px 24px 110px',
+} as React.CSSProperties;
+
 const inputStyle: React.CSSProperties = {
   background: '#1a1a1a',
   border: '1px solid rgba(255,255,255,0.15)',
@@ -127,7 +133,7 @@ export default function AdminTraxxxPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 32 }}>
+      <div className="admin-page-head">
         <div>
           <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 36, letterSpacing: '0.06em', color: '#fff', lineHeight: 1, marginBottom: 4 }}>
             TRAXXX
@@ -149,7 +155,7 @@ export default function AdminTraxxxPage() {
             {editingId !== null ? 'EDIT ITEM' : 'ADD ITEM'}
           </div>
           <form onSubmit={handleSubmit}>
-            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 16, marginBottom: 16 }}>
+            <div className="admin-form-grid" style={{ '--cols': '2fr 1fr 1fr' } as React.CSSProperties}>
               <div>
                 <label style={labelStyle}>Title</label>
                 <input type="text" value={form.title} onChange={(e) => setField('title', e.target.value)} required style={inputStyle} />
@@ -168,7 +174,7 @@ export default function AdminTraxxxPage() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+            <div className="admin-form-grid" style={{ '--cols': '1fr 1fr' } as React.CSSProperties}>
               <div>
                 <label style={labelStyle}>Cover Image URL (optional)</label>
                 <input type="url" value={form.coverImage} onChange={(e) => setField('coverImage', e.target.value)} style={inputStyle} placeholder="https://..." />
@@ -184,7 +190,7 @@ export default function AdminTraxxxPage() {
               <textarea value={form.description} onChange={(e) => setField('description', e.target.value)} rows={2} style={{ ...inputStyle, resize: 'vertical' }} />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr', gap: 16, marginBottom: 8 }}>
+            <div className="admin-form-grid" style={{ '--cols': '160px 1fr', marginBottom: 8 } as React.CSSProperties}>
               <div>
                 <label style={labelStyle}>Platform</label>
                 <select value={form.platform} onChange={(e) => setField('platform', e.target.value as typeof EMPTY_FORM.platform)} style={inputStyle}>
@@ -240,30 +246,28 @@ export default function AdminTraxxxPage() {
 
       <AdminSearch value={search} onChange={setSearch} shown={visible.length} total={items.length} />
 
-      <div style={{ background: '#111', border: '1px solid rgba(255,255,255,0.06)' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px 100px 90px 70px 100px', padding: '12px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)' }}>
+      <div className="adm-table">
+        <div className="adm-row adm-head" style={TABLE_VARS}>
           <div>Title</div>
           <div>Type</div>
           <div>Date</div>
-          <div>Platform</div>
-          <div>Featured</div>
+          <div className="adm-md-hide">Platform</div>
+          <div className="adm-md-blank">Featured</div>
           <div>Actions</div>
         </div>
 
         {visible.length === 0 && (
-          <div style={{ padding: '32px 20px', fontSize: 11, color: 'rgba(255,255,255,0.25)', textAlign: 'center' }}>
-            {items.length ? 'No matches.' : 'No Traxxx items yet.'}
-          </div>
+          <div className="adm-empty">{items.length ? 'No matches.' : 'No Traxxx items yet.'}</div>
         )}
 
         {visible.map((item) => (
-          <div key={item.id} style={{ display: 'grid', gridTemplateColumns: '1fr 100px 100px 90px 70px 100px', padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: 11, color: 'rgba(255,255,255,0.75)', alignItems: 'center' }}>
-            <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingRight: 12 }}>{item.title}</div>
+          <div key={item.id} className="adm-row" style={TABLE_VARS}>
+            <div className="adm-title adm-clip" title={item.title}>{item.title}</div>
             <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.45)', textTransform: 'capitalize' }}>{item.type}</div>
             <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.45)' }}>{item.date}</div>
-            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.45)', textTransform: 'capitalize' }}>{item.platform}</div>
-            <div>{item.featured && <span style={{ color: '#00ffcc' }}>★</span>}</div>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="adm-md-hide" style={{ fontSize: 10, color: 'rgba(255,255,255,0.45)', textTransform: 'capitalize' }}>{item.platform}</div>
+            <div className="adm-push">{item.featured && <span style={{ color: '#00ffcc' }} title="Featured">★</span>}</div>
+            <div className="adm-actions">
               <button onClick={() => handleEdit(item)} style={{ background: 'transparent', border: '1px solid rgba(0,255,204,0.3)', color: '#00ffcc', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>Edit</button>
               <button onClick={() => handleDelete(item.id)} style={{ background: 'transparent', border: '1px solid rgba(255,68,68,0.3)', color: '#ff4444', padding: '4px 10px', fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'crosshair' }}>Del</button>
             </div>

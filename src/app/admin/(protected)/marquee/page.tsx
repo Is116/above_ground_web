@@ -25,6 +25,8 @@ const labelStyle: React.CSSProperties = {
   marginBottom: 6,
 };
 
+const TABLE_VARS = { '--cols': '24px 40px minmax(140px, 1fr) 80px 120px' } as React.CSSProperties;
+
 const smallBtnStyle: React.CSSProperties = {
   background: 'transparent',
   border: '1px solid rgba(255,255,255,0.15)',
@@ -166,17 +168,9 @@ export default function AdminMarqueePage() {
       <AdminSearch value={search} onChange={setSearch} shown={visible.length} total={items.length} note="clear search to reorder" />
 
       {/* List */}
-      <div style={{ background: '#111', border: '1px solid rgba(255,255,255,0.06)' }}>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '24px 40px 1fr 70px 120px',
-          padding: '12px 20px',
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
-          fontSize: 9,
-          letterSpacing: '0.18em',
-          textTransform: 'uppercase',
-          color: 'rgba(255,255,255,0.35)',
-        }}>
+      {/* Columns on wide screens, cards when narrow (see .adm-* in globals.css). Drag handles hide on cards (touch can't drag); the arrows still work. */}
+      <div className="adm-table">
+        <div className="adm-row adm-head" style={TABLE_VARS}>
           <div />
           <div>#</div>
           <div>Text</div>
@@ -185,35 +179,26 @@ export default function AdminMarqueePage() {
         </div>
 
         {visible.length === 0 && (
-          <div style={{ padding: '32px 20px', fontSize: 11, color: 'rgba(255,255,255,0.25)', textAlign: 'center' }}>
-            {searching ? 'No matches.' : 'No items yet.'}
-          </div>
+          <div className="adm-empty">{searching ? 'No matches.' : 'No items yet.'}</div>
         )}
 
         {visible.map((item) => { const idx = items.indexOf(item); return (
           <div
             key={item.id}
+            className="adm-row"
             draggable={!searching}
             onDragStart={() => setDragIdx(idx)}
             onDragOver={e => e.preventDefault()}
             onDrop={() => handleDrop(idx)}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '24px 40px 1fr 70px 120px',
-              padding: '14px 20px',
-              borderBottom: '1px solid rgba(255,255,255,0.06)',
-              alignItems: 'center',
-              opacity: dragIdx === idx ? 0.4 : 1,
-              cursor: searching ? 'default' : 'grab',
-            }}
+            style={{ ...TABLE_VARS, opacity: dragIdx === idx ? 0.4 : 1, cursor: searching ? 'default' : 'grab' }}
           >
-            <div style={{ color: 'rgba(255,255,255,0.25)', fontSize: 14, visibility: searching ? 'hidden' : 'visible' }} title="Drag to reorder">⠿</div>
+            <div className="adm-card-hide" style={{ color: 'rgba(255,255,255,0.25)', fontSize: 14, visibility: searching ? 'hidden' : 'visible' }} title="Drag to reorder">⠿</div>
 
             <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)', fontFamily: "'Space Mono', monospace" }}>
               {idx + 1}
             </div>
 
-            <div style={{ paddingRight: 16 }}>
+            <div className="adm-title" style={{ paddingRight: 16 }}>
               {editingId === item.id ? (
                 <div style={{ display: 'flex', gap: 8 }}>
                   <input
@@ -261,7 +246,7 @@ export default function AdminMarqueePage() {
               )}
             </div>
 
-            <div style={{ display: 'flex', gap: 4 }}>
+            <div className="adm-order">
               <button
                 onClick={() => moveItem(idx, -1)}
                 disabled={searching || idx === 0}
@@ -274,7 +259,7 @@ export default function AdminMarqueePage() {
               >↓</button>
             </div>
 
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="adm-actions">
               {editingId !== item.id && (
                 <>
                   <button

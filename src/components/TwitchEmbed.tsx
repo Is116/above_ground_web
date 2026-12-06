@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useSyncExternalStore } from "react";
 
 const TWITCH_CHANNEL = "abovegroundbos";
 
@@ -10,33 +10,34 @@ const CONFIGURED_DOMAINS = (process.env.NEXT_PUBLIC_SITE_DOMAIN ?? "above-ground
   .map((d) => d.trim())
   .filter(Boolean);
 
-function buildSrc(parents: string[]): string {
+function buildSrc(parents: string[], autoplay: boolean): string {
   const parentQuery = parents.map((p) => `parent=${encodeURIComponent(p)}`).join("&");
-  return `https://player.twitch.tv/?channel=${TWITCH_CHANNEL}&${parentQuery}`;
+  return `https://player.twitch.tv/?channel=${TWITCH_CHANNEL}&${parentQuery}${autoplay ? "" : "&autoplay=false"}`;
 }
 
-export default function TwitchEmbed() {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+const noSubscribe = () => () => {};
 
-  // The real hostname (localhost, a Vercel preview URL, the future prod domain) is only
-  // known client-side, so the iframe starts with the configured domains and is pointed at
-  // the actual parent right after mount.
-  useEffect(() => {
-    const hostname = window.location.hostname;
-    if (iframeRef.current && !CONFIGURED_DOMAINS.includes(hostname)) {
-      iframeRef.current.src = buildSrc([...CONFIGURED_DOMAINS, hostname]);
-    }
-  }, []);
+/**
+ * Twitch refuses to load unless every page that frames it is listed as a `parent`, and the real hostname
+ * is only known in the browser. So the player isn't loaded until that's known: loading it early with the
+ * wrong parent makes Twitch block the frame (a "frame-ancestors" console error) before it's reloaded.
+ *
+ * `autoplay={false}` suits placements below the fold, where Twitch won't autoplay anyway and logs an error.
+ */
+export default function TwitchEmbed({ autoplay = true }: { autoplay?: boolean }) {
+  const hostname = useSyncExternalStore(noSubscribe, () => window.location.hostname, () => null);
+  const parents = hostname && !CONFIGURED_DOMAINS.includes(hostname) ? [...CONFIGURED_DOMAINS, hostname] : CONFIGURED_DOMAINS;
 
   return (
     <div style={{ position: "relative", width: "100%", aspectRatio: "16/9", background: "#000" }}>
-      <iframe
-        ref={iframeRef}
-        title="AboveGround Live on Twitch"
-        src={buildSrc(CONFIGURED_DOMAINS)}
-        allowFullScreen
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none" }}
-      />
+      {hostname && (
+        <iframe
+          title="AboveGround Live on Twitch"
+          src={buildSrc(parents, autoplay)}
+          allowFullScreen
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none" }}
+        />
+      )}
     </div>
   );
 }

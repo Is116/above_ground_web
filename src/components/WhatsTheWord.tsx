@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import type { Event, TraxxxItem } from "@/lib/db";
 import type { FeaturedEntry } from "@/lib/featured";
 import { eventDate, isUpcoming } from "@/lib/eventDate";
@@ -28,15 +29,69 @@ const linkStyle: React.CSSProperties = {
   textUnderlineOffset: 4,
 };
 
-/** Featured items grid on the home page hero — one card per item, in the admin Featured order. */
+const PAGE_SIZE = 4;
+const ROTATE_MS = 6000;
+
+/**
+ * Featured items on the home page hero, in the admin Featured order: 4 cards at a time.
+ * With more than 4 items the set rotates (every set is a full 4, wrapping around to fill the last one).
+ */
 export default function WhatsTheWord({ entries }: { entries: FeaturedEntry[] }) {
+  const [page, setPage] = useState(0);
+  const [visible, setVisible] = useState(true);
+  const [paused, setPaused] = useState(false);
+  // Only rendered after the client fetch, so window is available.
+  const [reduceMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  const pageCount = Math.ceil(entries.length / PAGE_SIZE);
+  const current = pageCount ? page % pageCount : 0;
+
+  const goTo = useCallback((next: number) => {
+    setVisible(false);
+    setTimeout(() => { setPage(next); setVisible(true); }, 350);
+  }, []);
+
+  useEffect(() => {
+    if (pageCount < 2 || paused || reduceMotion) return;
+    const t = setInterval(() => goTo((current + 1) % pageCount), ROTATE_MS);
+    return () => clearInterval(t);
+  }, [pageCount, paused, reduceMotion, current, goTo]);
+
   if (entries.length === 0) return <div style={{ height: 160 }} />;
+
+  const shown = pageCount < 2
+    ? entries
+    : Array.from({ length: PAGE_SIZE }, (_, k) => entries[(current * PAGE_SIZE + k) % entries.length]);
+
   return (
-    <div className="wtw-grid">
-      {entries.map(entry =>
-        entry.kind === "traxxx"
-          ? <TraxxxCard key={`traxxx-${entry.data.id}`} item={entry.data} />
-          : <EventCard key={`event-${entry.data.id}`} ev={entry.data} />
+    <div
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="wtw-grid" style={{ transition: "opacity 0.35s ease", opacity: visible ? 1 : 0 }} aria-live={paused ? "polite" : "off"}>
+        {shown.map(entry =>
+          entry.kind === "traxxx"
+            ? <TraxxxCard key={`traxxx-${entry.data.id}`} item={entry.data} />
+            : <EventCard key={`event-${entry.data.id}`} ev={entry.data} />
+        )}
+      </div>
+
+      {pageCount > 1 && (
+        <div className="wtw-nav">
+          <button onClick={() => goTo((current - 1 + pageCount) % pageCount)} aria-label="Previous featured items">‹</button>
+          {Array.from({ length: pageCount }, (_, i) => (
+            <button
+              key={i}
+              className={`wtw-dot${i === current ? " active" : ""}`}
+              onClick={() => goTo(i)}
+              aria-label={`Show featured set ${i + 1} of ${pageCount}`}
+              aria-current={i === current}
+            />
+          ))}
+          <button onClick={() => goTo((current + 1) % pageCount)} aria-label="Next featured items">›</button>
+        </div>
       )}
     </div>
   );

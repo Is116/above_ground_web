@@ -5,27 +5,11 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Layout lives in globals.css (.admin-*): a fixed sidebar on desktop, a top bar on phones.
   return (
-    <div
-      style={{
-        display: 'flex',
-        minHeight: '100vh',
-        background: '#0a0a0a',
-        fontFamily: "'Space Mono', monospace",
-      }}
-    >
+    <div className="admin-shell">
       <AdminSidebar />
-      <main
-        style={{
-          marginLeft: 200,
-          flex: 1,
-          padding: '40px 48px',
-          minHeight: '100vh',
-          overflowY: 'auto',
-        }}
-      >
-        {children}
-      </main>
+      <main className="admin-main">{children}</main>
     </div>
   );
 }
