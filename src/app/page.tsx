@@ -90,7 +90,7 @@ export default function Home() {
 
       {/* ── LIVE AND DIRECT / WATCH ── */}
       <section id="live" style={{ position: "relative", zIndex: 10, background: "var(--mid-gray)", borderTop: "1px solid rgba(255,255,255,0.06)", overflow: "hidden" }}>
-        <div className="twitch-bar" style={{ display: "flex", alignItems: "center", gap: 40, position: "relative", zIndex: 1 }}>
+        <div className="twitch-bar" style={{ display: "flex", gap: 40, position: "relative", zIndex: 1 }}>
           <div className="twitch-side-label">Live / Watch</div>
           <div style={{ flex: 1, padding: "40px 24px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, justifyContent: "center" }}>
