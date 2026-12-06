@@ -10,14 +10,13 @@ import MailingList from "@/components/MailingList";
 import Footer from "@/components/Footer";
 import TwitchEmbed from "@/components/TwitchEmbed";
 import PlatformEmbed from "@/components/PlatformEmbed";
-import type { Event, SquadMember, TraxxxItem } from "@/lib/db";
+import WhatsTheWord from "@/components/WhatsTheWord";
+import EventsShowcase from "@/components/EventsShowcase";
+import { featuredEntries } from "@/lib/featured";
+import type { Event, ShopItem, SquadMember, TraxxxItem } from "@/lib/db";
 
 const SOUNDCLOUD_PLAYLIST = "https://soundcloud.com/abovegroundbos/sets/aboveground-live-sets";
 const YOUTUBE_PLAYLIST = "https://youtube.com/playlist?list=PLdoaz7SJKi08&si=yKYaHQyFjJiQSt3j";
-
-type FeaturedSlide =
-  | { kind: "event"; data: Event }
-  | { kind: "traxxx"; data: TraxxxItem };
 
 const ParticleField = dynamic(() => import("@/components/ParticleField"), { ssr: false });
 const DJScene      = dynamic(() => import("@/components/DJScene"),       { ssr: false });
@@ -31,13 +30,10 @@ const mono: React.CSSProperties = {
 };
 
 export default function Home() {
-  const [events, setEvents]               = useState<Event[]>([]);
+  const [events, setEvents]               = useState<Event[] | null>(null);
   const [traxxx, setTraxxx]               = useState<TraxxxItem[]>([]);
   const [squad,  setSquad]                = useState<SquadMember[]>([]);
-  const [filter, setFilter]               = useState<"all" | "ag" | "community">("all");
-  const [sliderIdx, setSliderIdx]         = useState(0);
-  const [sliderVisible, setSliderVisible] = useState(true);
-  const [sliderPaused, setSliderPaused]   = useState(false);
+  const [shop,   setShop]                 = useState<ShopItem[]>([]);
   const [selectaIdx, setSelectaIdx]       = useState(0);
   const [selectaVis, setSelectaVis]       = useState(true);
 
@@ -45,34 +41,10 @@ export default function Home() {
     fetch("/api/events").then(r => r.json()).then(setEvents);
     fetch("/api/squad").then(r => r.json()).then(setSquad);
     fetch("/api/traxxx").then(r => r.json()).then(setTraxxx);
+    fetch("/api/shop").then(r => r.json()).then(setShop);
   }, []);
 
-  const featuredSlides: FeaturedSlide[] = [
-    ...events.filter(e => e.featured).map(data => ({ kind: "event" as const, data })),
-    ...traxxx.filter(t => t.featured).map(data => ({ kind: "traxxx" as const, data })),
-  ];
-
-  function goToSlide(idx: number) {
-    setSliderVisible(false);
-    setTimeout(() => { setSliderIdx(idx); setSliderVisible(true); }, 300);
-  }
-
-  function handleManualNav(dir: -1 | 1) {
-    if (featuredSlides.length < 2) return;
-    goToSlide((sliderIdx + dir + featuredSlides.length) % featuredSlides.length);
-    setSliderPaused(true);
-    setTimeout(() => setSliderPaused(false), 6000);
-  }
-
-  // Featured slider auto-advance
-  useEffect(() => {
-    if (featuredSlides.length < 2 || sliderPaused) return;
-    const t = setInterval(() => {
-      setSliderVisible(false);
-      setTimeout(() => { setSliderIdx(i => (i + 1) % featuredSlides.length); setSliderVisible(true); }, 400);
-    }, 4000);
-    return () => clearInterval(t);
-  }, [featuredSlides.length, sliderPaused]);
+  const featured = featuredEntries(events ?? [], traxxx);
 
   // Selectas carousel auto-advance
   useEffect(() => {
@@ -89,7 +61,6 @@ export default function Home() {
     setTimeout(() => { setSelectaIdx(idx); setSelectaVis(true); }, 300);
   }
 
-  const filtered      = filter === "all" ? events : events.filter(e => e.type === filter);
   const curSelecta    = squad[selectaIdx] ?? null;
 
   return (
@@ -98,89 +69,16 @@ export default function Home() {
       <Nav />
 
       {/* ── FEATURED / WHAT'S THE WORD ── */}
-      <section style={{ position: "relative", zIndex: 10, height: "100vh", overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 20px" }}>
+      <section style={{ position: "relative", zIndex: 10, minHeight: "100vh", overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "150px 20px 100px" }}>
         <div style={{ position: "absolute", inset: 0, zIndex: 0 }}><DJScene /></div>
         <div style={{ position: "absolute", top: 64, left: 0, right: 0, zIndex: 2 }}><Marquee /></div>
 
-        <div style={{ position: "relative", zIndex: 1, width: "min(560px, 88vw)", animation: "fadeUp .8s ease forwards .6s", opacity: 0 }}>
+        <div style={{ position: "relative", zIndex: 1, width: "min(1000px, 92vw)", animation: "fadeUp .8s ease forwards .6s", opacity: 0 }}>
           <p style={{ ...mono, fontSize: 9, color: "rgba(255,255,255,0.28)", letterSpacing: "0.35em", marginBottom: 28 }}>
             What&apos;s the Word?
           </p>
 
-          {featuredSlides.length === 0 ? (
-            <div style={{ height: 160 }} />
-          ) : (() => {
-            const slide = featuredSlides[sliderIdx] ?? featuredSlides[0];
-            const badge = slide.kind === "event"
-              ? (slide.data.type === "ag" ? "↑ AG Event" : "■ Community")
-              : `♫ ${slide.data.type}`;
-            const badgeColor = slide.kind === "event" && slide.data.type !== "ag" ? "var(--accent-yellow)" : "var(--accent-cyan)";
-            const badgeBg = slide.kind === "event" && slide.data.type !== "ag" ? "rgba(255,230,0,0.08)" : "rgba(0,255,204,0.1)";
-            const badgeBorder = slide.kind === "event" && slide.data.type !== "ag" ? "rgba(255,230,0,0.25)" : "rgba(0,255,204,0.3)";
-            const heading = slide.kind === "event" ? `${slide.data.month} ${slide.data.day}` : slide.data.title;
-            const title = slide.kind === "event" ? slide.data.title : null;
-            const sub = slide.kind === "event" ? `${slide.data.venue} · ${slide.data.city}` : slide.data.platform;
-
-            return (
-              <div style={{ transition: "opacity 0.4s ease", opacity: sliderVisible ? 1 : 0 }}>
-                <div style={{ marginBottom: 16 }}>
-                  <span style={{ ...mono, padding: "4px 12px", background: badgeBg, color: badgeColor, border: `1px solid ${badgeBorder}`, textTransform: "capitalize" }}>
-                    {badge}
-                  </span>
-                </div>
-                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: title ? "clamp(64px, 14vw, 110px)" : "clamp(32px, 6vw, 52px)", letterSpacing: "0.04em", lineHeight: 1, marginBottom: 12 }}>
-                  {heading}
-                </div>
-                {title && (
-                  <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(18px, 4vw, 28px)", letterSpacing: "0.08em", color: "rgba(255,255,255,0.9)", marginBottom: 10 }}>
-                    {title}
-                  </div>
-                )}
-                <div style={{ ...mono, color: "var(--gray)", marginBottom: 32, textTransform: "capitalize" }}>
-                  {sub}
-                </div>
-              </div>
-            );
-          })()}
-
-          {featuredSlides.length > 1 && (
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, marginBottom: 28 }}>
-              <button
-                onClick={() => handleManualNav(-1)}
-                aria-label="Previous featured item"
-                style={{ fontSize: 20, color: "rgba(255,255,255,0.4)", background: "none", border: "none", cursor: "crosshair", padding: 0 }}
-                onMouseEnter={e => (e.currentTarget.style.color = "#fff")}
-                onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.4)")}
-              >‹</button>
-
-              <div style={{ display: "flex", gap: 8 }}>
-                {featuredSlides.map((_, i) => (
-                  <button key={i} onClick={() => { goToSlide(i); setSliderPaused(true); setTimeout(() => setSliderPaused(false), 6000); }} style={{
-                    width: i === sliderIdx ? 20 : 6, height: 6, borderRadius: 3, border: "none",
-                    background: i === sliderIdx ? "var(--accent-cyan)" : "rgba(255,255,255,0.2)",
-                    cursor: "crosshair", padding: 0, transition: "all 0.3s ease",
-                  }} />
-                ))}
-              </div>
-
-              <button
-                onClick={() => handleManualNav(1)}
-                aria-label="Next featured item"
-                style={{ fontSize: 20, color: "rgba(255,255,255,0.4)", background: "none", border: "none", cursor: "crosshair", padding: 0 }}
-                onMouseEnter={e => (e.currentTarget.style.color = "#fff")}
-                onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.4)")}
-              >›</button>
-            </div>
-          )}
-
-          <Link
-            href="/events"
-            style={{ ...mono, color: "var(--black)", background: "var(--accent-cyan)", padding: "12px 32px", textDecoration: "none", fontWeight: 700, display: "inline-block", transition: "background 0.2s" }}
-            onMouseEnter={e => (e.currentTarget.style.background = "var(--white)")}
-            onMouseLeave={e => (e.currentTarget.style.background = "var(--accent-cyan)")}
-          >
-            View All Events →
-          </Link>
+          <WhatsTheWord entries={featured} />
         </div>
 
         <p style={{ position: "absolute", bottom: 36, left: 0, right: 0, textAlign: "center", ...mono, color: "var(--gray)", animation: "fadeUp .8s ease forwards 1.2s", opacity: 0, zIndex: 1 }}>
@@ -214,29 +112,13 @@ export default function Home() {
 
       {/* ── EVENTS ── */}
       <section id="events" className="section-pad" style={{ background: "var(--black)", borderTop: "1px solid rgba(255,255,255,0.06)", position: "relative", zIndex: 10 }}>
-        <SectionHeader num="01" title="Events" sub="Upcoming" />
+        <SectionHeader num="01" title="Events" />
 
-        <div style={{ display: "flex", gap: 10, marginBottom: 24, flexWrap: "wrap" }}>
-          {([["all", "All Events"], ["ag", "↑ AG Events"], ["community", "■ Community"]] as const).map(([key, label]) => (
-            <button key={key} onClick={() => setFilter(key)} style={{
-              ...mono, padding: "7px 14px",
-              border: filter === key ? "1px solid rgba(0,255,204,0.4)" : "1px solid rgba(255,255,255,0.12)",
-              background: filter === key ? "rgba(0,255,204,0.1)" : "transparent",
-              color: filter === key ? "var(--accent-cyan)" : "var(--gray)",
-              cursor: "crosshair", transition: "all 0.2s",
-            }}>
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid-2col">
-          {filtered.map(ev => <EventCard key={ev.id} ev={ev} />)}
-        </div>
+        {events ? <EventsShowcase events={events} /> : <div style={{ minHeight: 360 }} />}
 
         <div style={{ marginTop: 28, textAlign: "right" }}>
           <Link href="/events" style={{ ...mono, color: "var(--accent-cyan)", textDecoration: "none" }}>
-            View Full Calendar →
+            View All Events →
           </Link>
         </div>
       </section>
@@ -344,12 +226,8 @@ export default function Home() {
       <section id="shop" className="section-pad" style={{ background: "var(--mid-gray)", borderTop: "1px solid rgba(255,255,255,0.06)", position: "relative", zIndex: 10 }}>
         <SectionHeader num="04" title="Shop" sub="We've Got What You Need" />
         <div className="grid-3col">
-          {[
-            { icon: "◎", label: "Stickers",  price: "$5"  },
-            { icon: "▣", label: "Shirts",     price: "$35" },
-            { icon: "⬡", label: "USB Mixes",  price: "$15" },
-          ].map(item => (
-            <div key={item.label}
+          {shop.map(item => (
+            <div key={item.id}
               style={{ background: "var(--dark-gray)", padding: "44px 24px", textAlign: "center", transition: "background 0.2s", cursor: "crosshair" }}
               onMouseEnter={e => (e.currentTarget.style.background = "#111")}
               onMouseLeave={e => (e.currentTarget.style.background = "var(--dark-gray)")}
@@ -379,35 +257,4 @@ export default function Home() {
       `}</style>
     </main>
   );
-}
-
-/* ── Sub-components ── */
-
-function EventCard({ ev }: { ev: Event }) {
-  const inner = (
-    <div
-      style={{ background: "var(--black)", padding: "24px 20px", position: "relative", overflow: "hidden", transition: "background 0.2s", borderLeft: "3px solid transparent" }}
-      onMouseEnter={e => { e.currentTarget.style.background = "var(--mid-gray)"; e.currentTarget.style.borderLeftColor = "var(--accent-cyan)"; }}
-      onMouseLeave={e => { e.currentTarget.style.background = "var(--black)"; e.currentTarget.style.borderLeftColor = "transparent"; }}
-    >
-      <span style={{
-        display: "inline-block",
-        fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: "0.18em", textTransform: "uppercase" as const,
-        padding: "3px 8px", marginBottom: 10,
-        background: ev.type === "ag" ? "rgba(0,255,204,0.1)" : "rgba(255,230,0,0.07)",
-        color:      ev.type === "ag" ? "var(--accent-cyan)"  : "var(--accent-yellow)",
-        border:    `1px solid ${ev.type === "ag" ? "rgba(0,255,204,0.25)" : "rgba(255,230,0,0.2)"}`,
-      }}>
-        {ev.type === "ag" ? "↑ AG Event" : "■ Community"}
-      </span>
-      <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(28px, 5vw, 40px)", letterSpacing: "0.04em", lineHeight: 1, marginBottom: 4 }}>
-        {ev.month} {ev.day}
-      </div>
-      <div style={{ fontSize: 14, fontWeight: 500, color: "var(--off-white)", marginBottom: 5 }}>{ev.title}</div>
-      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: "var(--gray)", letterSpacing: "0.1em" }}>{ev.venue} · {ev.city}</div>
-    </div>
-  );
-  return ev.slug
-    ? <Link href={`/events/${ev.slug}`} style={{ textDecoration: "none", color: "inherit", display: "block" }}>{inner}</Link>
-    : <>{inner}</>;
 }

@@ -247,3 +247,61 @@ a, button { cursor: crosshair; }
   .events-focused-prev,
   .events-focused-next  { width: 40px; font-size: 18px; }
 }
+
+/* ─── Home: What's The Word (featured cards) ─── */
+.wtw-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; text-align: left; }
+.wtw-card  { display: grid; grid-template-columns: 132px 1fr; gap: 20px; align-items: center; padding: 18px; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(4px); }
+.wtw-media { display: flex; flex-direction: column; gap: 8px; }
+.wtw-thumb { aspect-ratio: 4 / 5; background: #0a0a0a; overflow: hidden; }
+.wtw-thumb img { width: 100%; height: 100%; display: block; }
+.wtw-body  { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; overflow-wrap: anywhere; }
+
+/* Tickets call-to-action (featured cards + events section) */
+.ticket-btn {
+  display: inline-block; padding: 8px 16px;
+  font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--black); background: var(--accent-cyan); text-decoration: none; transition: background 0.2s;
+}
+.ticket-btn:hover { background: var(--white); }
+
+/* ─── Home: Events showcase ─── */
+.evs          { position: relative; display: grid; grid-template-columns: 48px 1fr auto; align-items: center; min-height: 360px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06); }
+.evs-stage    { position: relative; z-index: 1; padding: 40px 0; animation: fadeUp .5s ease both; min-width: 0; }
+.evs-nav      { position: relative; z-index: 1; background: none; border: none; color: rgba(255,255,255,0.45); font-size: 40px; line-height: 1; padding: 8px 12px; transition: color 0.2s; }
+.evs-nav:hover { color: var(--accent-cyan); }
+.evs-next-wrap { position: relative; z-index: 1; display: flex; align-items: center; gap: 4px; padding-right: 8px; }
+.evs-hint     { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray); white-space: nowrap; }
+.evs-hint b   { color: var(--accent-magenta); font-weight: 700; }
+.evs-slide    { display: flex; flex-direction: column; gap: 18px; }
+.evs-label    { font-family: 'Bebas Neue', sans-serif; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.08em; line-height: 1; }
+.evs-body     { display: grid; grid-template-columns: auto 160px 1fr; gap: 24px; align-items: start; }
+.evs-date     { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 12px; border: 1px solid rgba(255,255,255,0.15); min-width: 76px; }
+.evs-poster-col { display: flex; flex-direction: column; gap: 12px; align-items: stretch; text-align: center; }
+.evs-poster   { aspect-ratio: 4 / 5; background: #0a0a0a; overflow: hidden; }
+.evs-poster img { width: 100%; height: 100%; display: block; }
+.evs-info     { display: flex; flex-direction: column; gap: 12px; max-width: 520px; min-width: 0; overflow-wrap: anywhere; }
+.evs-btn {
+  display: inline-block; padding: 8px 12px;
+  font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--accent-cyan); border: 1px solid rgba(0,255,204,0.4); text-decoration: none; transition: all 0.2s;
+}
+.evs-btn:hover { background: rgba(0,255,204,0.1); }
+.evs-coming   { align-items: center; text-align: center; }
+/* AGSymbol hard-codes a 450px-tall wrapper; shrink it to this box. */
+.evs-symbol   { width: 240px; height: 225px; overflow: hidden; flex-shrink: 0; }
+.evs-symbol > div { height: 100% !important; }
+.evs-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.evs-backdrop > div { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity 1.2s ease; }
+
+@media (max-width: 768px) {
+  .wtw-grid { grid-template-columns: 1fr; }
+  .wtw-card { grid-template-columns: 104px 1fr; gap: 16px; padding: 14px; }
+
+  .evs         { grid-template-columns: 32px 1fr 32px; }
+  .evs-nav     { font-size: 30px; padding: 8px 4px; }
+  .evs-next-wrap { position: static; padding-right: 0; }
+  .evs-hint    { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; }
+  .evs-stage   { padding: 28px 0 40px; }
+  .evs-body    { grid-template-columns: auto minmax(0, 150px); gap: 16px; }
+  .evs-info    { grid-column: 1 / -1; }
+}
