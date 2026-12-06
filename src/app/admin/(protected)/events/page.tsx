@@ -5,6 +5,7 @@ import type { Event } from '@/lib/db';
 import { useUploadThing } from '@/lib/uploadthing';
 import { eventDate } from '@/lib/eventDate';
 import AdminSearch, { matchesSearch } from '../AdminSearch';
+import { saveJson } from '../saveJson';
 
 const MONTH_ABBR = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const MONTH_TO_NUM: Record<string, string> = {
@@ -167,19 +168,10 @@ export default function AdminEventsPage() {
     setSaving(true);
     try {
       const payload = buildPayload();
-      if (editingId !== null) {
-        await fetch(`/api/admin/events/${editingId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      } else {
-        await fetch('/api/admin/events', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      }
+      const ok = editingId !== null
+        ? await saveJson(`/api/admin/events/${editingId}`, 'PUT', payload)
+        : await saveJson('/api/admin/events', 'POST', payload);
+      if (!ok) return;
       await fetchEvents();
       handleCancel();
     } finally {

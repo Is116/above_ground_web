@@ -1,8 +1,7 @@
 import { createEvent } from '@/lib/db';
-import type { Event } from '@/lib/db';
+import { adminRoute } from '@/lib/adminRoute';
+import { parseEvent, readJsonObject } from '@/lib/validate';
 
-export async function POST(request: Request) {
-  const data = (await request.json()) as Omit<Event, 'id'>;
-  const event = await createEvent(data);
-  return Response.json(event);
-}
+export const POST = adminRoute(async (request: Request) => {
+  return Response.json(await createEvent(parseEvent(await readJsonObject(request))));
+});

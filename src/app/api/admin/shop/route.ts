@@ -1,8 +1,7 @@
 import { createShopItem } from '@/lib/db';
-import type { ShopItem } from '@/lib/db';
+import { adminRoute } from '@/lib/adminRoute';
+import { parseShopItem, readJsonObject } from '@/lib/validate';
 
-export async function POST(request: Request) {
-  const data = (await request.json()) as Omit<ShopItem, 'id'>;
-  const item = await createShopItem(data);
-  return Response.json(item);
-}
+export const POST = adminRoute(async (request: Request) => {
+  return Response.json(await createShopItem(parseShopItem(await readJsonObject(request))));
+});

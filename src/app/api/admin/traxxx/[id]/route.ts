@@ -1,21 +1,13 @@
 import { updateTraxxxItem, deleteTraxxxItem } from '@/lib/db';
-import type { TraxxxItem } from '@/lib/db';
+import { adminRoute } from '@/lib/adminRoute';
+import { parseId, parseTraxxx, readJsonObject } from '@/lib/validate';
 
-export async function PUT(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params;
-  const data = (await request.json()) as Omit<TraxxxItem, 'id' | 'position'>;
-  const result = await updateTraxxxItem(Number(id), data);
-  return Response.json(result);
-}
+export const PUT = adminRoute(async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  const id = parseId((await params).id);
+  return Response.json(await updateTraxxxItem(id, parseTraxxx(await readJsonObject(request))));
+});
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params;
-  await deleteTraxxxItem(Number(id));
+export const DELETE = adminRoute(async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  await deleteTraxxxItem(parseId((await params).id));
   return Response.json({ ok: true });
-}
+});

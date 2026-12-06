@@ -1,7 +1,8 @@
 import { reorderMarqueeItems } from '@/lib/db';
+import { adminRoute } from '@/lib/adminRoute';
+import { parseOrderedIds, readJsonObject } from '@/lib/validate';
 
-export async function PUT(request: Request) {
-  const { orderedIds } = (await request.json()) as { orderedIds: number[] };
-  await reorderMarqueeItems(orderedIds);
+export const PUT = adminRoute(async (request: Request) => {
+  await reorderMarqueeItems(parseOrderedIds(await readJsonObject(request)));
   return Response.json({ ok: true });
-}
+});

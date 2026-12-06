@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { TraxxxItem } from '@/lib/db';
 import { getEmbedSrc } from '@/lib/embeds';
 import AdminSearch, { matchesSearch } from '../AdminSearch';
+import { saveJson } from '../saveJson';
 
 const EMPTY_FORM = {
   title: '',
@@ -100,11 +101,10 @@ export default function AdminTraxxxPage() {
         sourceInput: form.sourceInput,
         featured: form.featured,
       };
-      if (editingId !== null) {
-        await fetch(`/api/admin/traxxx/${editingId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      } else {
-        await fetch('/api/admin/traxxx', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      }
+      const ok = editingId !== null
+        ? await saveJson(`/api/admin/traxxx/${editingId}`, 'PUT', payload)
+        : await saveJson('/api/admin/traxxx', 'POST', payload);
+      if (!ok) return;
       await fetchItems();
       handleCancel();
     } finally {

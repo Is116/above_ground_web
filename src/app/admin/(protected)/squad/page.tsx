@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { SquadMember } from '@/lib/db';
 import AdminSearch, { matchesSearch } from '../AdminSearch';
+import { saveJson } from '../saveJson';
 
 type GalleryItem = { url: string; isMain: boolean; visible: boolean };
 type TraxxItem = { url: string; type: 'Single' | 'Release' | 'DJ Mix' };
@@ -225,11 +226,10 @@ export default function AdminSquadPage() {
         gallery: form.gallery.length ? JSON.stringify(form.gallery) : null,
         traxx: form.traxx.length ? JSON.stringify(form.traxx) : null,
       };
-      if (editingId !== null) {
-        await fetch(`/api/admin/squad/${editingId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      } else {
-        await fetch('/api/admin/squad', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      }
+      const ok = editingId !== null
+        ? await saveJson(`/api/admin/squad/${editingId}`, 'PUT', payload)
+        : await saveJson('/api/admin/squad', 'POST', payload);
+      if (!ok) return;
       await fetchMembers();
       handleCancel();
     } finally {

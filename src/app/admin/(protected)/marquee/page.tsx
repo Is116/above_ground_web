@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { MarqueeItem } from '@/lib/db';
 import AdminSearch, { matchesSearch } from '../AdminSearch';
+import { saveJson } from '../saveJson';
 
 const inputStyle: React.CSSProperties = {
   background: '#1a1a1a',
@@ -80,11 +81,8 @@ export default function AdminMarqueePage() {
     e.preventDefault();
     if (!newText.trim()) return;
     setSaving(true);
-    await fetch('/api/admin/marquee', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: newText.trim() }),
-    });
+    const ok = await saveJson('/api/admin/marquee', 'POST', { text: newText.trim() });
+    if (!ok) { setSaving(false); return; }
     setNewText('');
     await fetchItems();
     setSaving(false);
@@ -98,11 +96,8 @@ export default function AdminMarqueePage() {
   async function handleUpdate(id: number) {
     if (!editText.trim()) return;
     setSaving(true);
-    await fetch(`/api/admin/marquee/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: editText.trim() }),
-    });
+    const ok = await saveJson(`/api/admin/marquee/${id}`, 'PUT', { text: editText.trim() });
+    if (!ok) { setSaving(false); return; }
     setEditingId(null);
     await fetchItems();
     setSaving(false);

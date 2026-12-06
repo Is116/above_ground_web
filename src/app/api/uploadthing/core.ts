@@ -1,5 +1,6 @@
 import { createUploadthing, type FileRouter } from "uploadthing/next";
-import { verifyToken } from "@/lib/auth";
+import { UploadThingError } from "uploadthing/server";
+import { readSessionCookie, verifySessionToken } from "@/lib/auth";
 
 const f = createUploadthing();
 
@@ -9,10 +10,9 @@ export const ourFileRouter = {
     video: { maxFileSize: "512MB", maxFileCount: 4 },
   })
     .middleware(async ({ req }) => {
-      const cookieHeader = req.headers.get("cookie") ?? "";
-      const match = cookieHeader.match(/admin_session=([^;]+)/);
-      const token = match?.[1] ?? "";
-      if (!verifyToken(token)) throw new Error("Unauthorized");
+      if (!(await verifySessionToken(readSessionCookie(req.headers.get("cookie"))))) {
+        throw new UploadThingError({ code: "FORBIDDEN", message: "Unauthorized" });
+      }
       return {};
     })
     .onUploadComplete(async ({ file }) => {

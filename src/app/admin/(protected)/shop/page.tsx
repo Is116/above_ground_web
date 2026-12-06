@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { ShopItem } from '@/lib/db';
 import AdminSearch, { matchesSearch } from '../AdminSearch';
+import { saveJson } from '../saveJson';
 
 const EMPTY_FORM = {
   icon: '',
@@ -91,19 +92,10 @@ export default function AdminShopPage() {
     e.preventDefault();
     setSaving(true);
     try {
-      if (editingId !== null) {
-        await fetch(`/api/admin/shop/${editingId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(form),
-        });
-      } else {
-        await fetch('/api/admin/shop', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(form),
-        });
-      }
+      const ok = editingId !== null
+        ? await saveJson(`/api/admin/shop/${editingId}`, 'PUT', form)
+        : await saveJson('/api/admin/shop', 'POST', form);
+      if (!ok) return;
       await fetchItems();
       handleCancel();
     } finally {

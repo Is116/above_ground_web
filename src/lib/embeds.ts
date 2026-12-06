@@ -1,8 +1,24 @@
 export type EmbedPlatform = 'soundcloud' | 'bandcamp' | 'youtube';
 
+// Pasted embed code may only point at the platform's own player hosts, over https.
+const EMBED_HOSTS: Record<EmbedPlatform, string[]> = {
+  soundcloud: ['w.soundcloud.com'],
+  bandcamp: ['bandcamp.com'],
+  youtube: ['www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com'],
+};
+
 function extractIframeSrc(input: string): string | null {
   const match = input.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i);
   return match ? match[1] : null;
+}
+
+function isAllowedEmbed(platform: EmbedPlatform, src: string): boolean {
+  try {
+    const url = new URL(src);
+    return url.protocol === 'https:' && EMBED_HOSTS[platform].includes(url.hostname);
+  } catch {
+    return false;
+  }
 }
 
 function youtubeId(url: string): { kind: 'video' | 'playlist'; id: string } | null {
@@ -19,7 +35,7 @@ export function getEmbedSrc(platform: EmbedPlatform, sourceInput: string): strin
   if (!input) return null;
 
   const pastedSrc = extractIframeSrc(input);
-  if (pastedSrc) return pastedSrc;
+  if (pastedSrc) return isAllowedEmbed(platform, pastedSrc) ? pastedSrc : null;
 
   if (platform === 'soundcloud') {
     if (!/^https?:\/\//i.test(input)) return null;

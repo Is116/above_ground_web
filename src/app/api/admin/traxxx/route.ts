@@ -1,8 +1,7 @@
 import { createTraxxxItem } from '@/lib/db';
-import type { TraxxxItem } from '@/lib/db';
+import { adminRoute } from '@/lib/adminRoute';
+import { parseTraxxx, readJsonObject } from '@/lib/validate';
 
-export async function POST(request: Request) {
-  const data = (await request.json()) as Omit<TraxxxItem, 'id' | 'position'>;
-  const item = await createTraxxxItem(data);
-  return Response.json(item);
-}
+export const POST = adminRoute(async (request: Request) => {
+  return Response.json(await createTraxxxItem(parseTraxxx(await readJsonObject(request))));
+});
