@@ -105,7 +105,7 @@ export default function Home() {
           </div>
           {/* Hidden on phones by CSS; only mounted on desktop so phones don't run a hidden 3D scene. */}
           {isDesktop && (
-            <div style={{ width: "280px", height: "280px", flexShrink: 0, overflow: "hidden" }} className="desktop-arrow">
+            <div style={{ width: "280px", height: "280px", flexShrink: 0, overflow: "hidden", alignSelf: "center" }} className="desktop-arrow">
               <AGSymbol />
             </div>
           )}
