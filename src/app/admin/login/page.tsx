@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 
 export default function AdminLoginPage() {
   const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -18,13 +19,14 @@ export default function AdminLoginPage() {
       const res = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ password, code }),
       });
 
       if (res.ok) {
         router.push('/admin');
       } else if (res.status === 401) {
-        setError('Wrong password.');
+        const data = await res.json().catch(() => null);
+        setError(data?.error === 'Invalid authenticator code' ? 'Wrong authenticator code.' : 'Wrong password.');
       } else if (res.status === 429) {
         const minutes = Math.ceil(Number(res.headers.get('Retry-After') ?? 900) / 60);
         setError(`Too many attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`);
@@ -109,6 +111,43 @@ export default function AdminLoginPage() {
               padding: '10px 12px',
               fontFamily: "var(--font-mono), monospace",
               fontSize: 13,
+              marginBottom: 16,
+              outline: 'none',
+            }}
+          />
+
+          <label
+            style={{
+              display: 'block',
+              fontSize: 10,
+              letterSpacing: '0.15em',
+              textTransform: 'uppercase',
+              color: 'rgba(255,255,255,0.5)',
+              marginBottom: 8,
+            }}
+          >
+            Authenticator Code
+          </label>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="\d{6}"
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            placeholder="000000"
+            required
+            style={{
+              display: 'block',
+              width: '100%',
+              background: '#1a1a1a',
+              border: '1px solid rgba(255,255,255,0.15)',
+              color: '#fff',
+              padding: '10px 12px',
+              fontFamily: "var(--font-mono), monospace",
+              fontSize: 13,
+              letterSpacing: '0.2em',
               marginBottom: 16,
               outline: 'none',
             }}

@@ -1,6 +1,8 @@
 // Admin session handling, shared by proxy.ts and the /api/admin route handlers.
 // Uses Web Crypto so the same code runs in the proxy and in Node route handlers.
 
+import { authenticator } from 'otplib';
+
 export const COOKIE_NAME = 'admin_session';
 const SESSION_TTL_SECONDS = 60 * 60 * 24;
 
@@ -33,6 +35,30 @@ export async function checkPassword(candidate: unknown): Promise<boolean> {
   if (!cfg || typeof candidate !== 'string' || !candidate) return false;
   const [a, b] = await Promise.all([hmacHex(cfg.secret, `pw:${candidate}`), hmacHex(cfg.secret, `pw:${cfg.password}`)]);
   return constantTimeEqual(a, b);
+}
+
+/**
+ * Second factor: a 6-digit TOTP code checked against either admin's own authenticator secret
+ * (ADMIN_TOTP_SECRET_1 / ADMIN_TOTP_SECRET_2). Either one logging in is treated the same way -
+ * there's no per-user identity, just two independent secrets sharing one login.
+ */
+export function checkTotp(candidate: unknown): boolean {
+  if (typeof candidate !== 'string' || !/^\d{6}$/.test(candidate)) return false;
+  const secrets = [process.env.ADMIN_TOTP_SECRET_1, process.env.ADMIN_TOTP_SECRET_2].filter(
+    (s): s is string => !!s
+  );
+  return secrets.some((secret) => {
+    try {
+      return authenticator.verify({ token: candidate, secret });
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** True once at least one ADMIN_TOTP_SECRET_* is configured, i.e. 2FA is actually turned on. */
+export function totpEnabled(): boolean {
+  return Boolean(process.env.ADMIN_TOTP_SECRET_1 || process.env.ADMIN_TOTP_SECRET_2);
 }
 
 /**

@@ -1,4 +1,4 @@
-import { checkPassword, createSessionToken, sessionCookie } from '@/lib/auth';
+import { checkPassword, checkTotp, totpEnabled, createSessionToken, sessionCookie } from '@/lib/auth';
 
 // Best-effort brute-force throttle: failed attempts per client IP, kept in this server instance's memory.
 const MAX_FAILURES = 10;
@@ -20,12 +20,17 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   const password = (body as { password?: unknown } | null)?.password;
+  const code = (body as { code?: unknown } | null)?.code;
 
-  if (!(await checkPassword(password))) {
+  const passwordOk = await checkPassword(password);
+  const codeOk = !totpEnabled() || checkTotp(code);
+
+  if (!passwordOk || !codeOk) {
     const current = entry && entry.resetAt > now ? entry : { count: 0, resetAt: now + WINDOW_MS };
     current.count++;
     failures.set(ip, current);
-    return Response.json({ error: 'Invalid password' }, { status: 401 });
+    const error = !passwordOk ? 'Invalid password' : 'Invalid authenticator code';
+    return Response.json({ error }, { status: 401 });
   }
 
   failures.delete(ip);
