@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# mobile admin app (separate Expo project, not part of the Next.js site)
+/admin-app
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

@@ -56,8 +56,6 @@ export default function AdminLoginPage() {
           width: '100%',
           maxWidth: 400,
           padding: '40px',
-          background: '#111',
-          border: '1px solid rgba(255,255,255,0.08)',
         }}
       >
         <div
